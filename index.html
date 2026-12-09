@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#123d2c">
+  <title>Amigo secreto familiar</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+  <link rel="stylesheet" href="estilos.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main class="tarjeta">
+
+    <section id="p-bienvenida" class="pantalla activa" aria-labelledby="titulo">
+      <div class="icono" aria-hidden="true">🎁</div>
+      <h1 id="titulo" tabindex="-1">Amigo secreto familiar</h1>
+      <p class="bajada">¡Bienvenido al sorteo de este año! En un minuto vas a saber a quién te toca regalarle.</p>
+      <dl id="evento" class="evento" hidden></dl>
+      <p id="error-carga" class="error" role="alert" hidden></p>
+      <button id="btn-empezar" class="btn" data-ir="tutorial" disabled>Cargando…</button>
+    </section>
+
+    <section id="p-tutorial" class="pantalla" aria-labelledby="t-tutorial">
+      <h2 id="t-tutorial" tabindex="-1">Cómo funciona</h2>
+      <ol class="pasos">
+        <li>
+          <span class="num" aria-hidden="true">1</span>
+          <div><strong>Elige tu nombre</strong><p>Toca tu nombre en la lista de la familia.</p></div>
+        </li>
+        <li>
+          <span class="num" aria-hidden="true">2</span>
+          <div>
+            <strong>Escribe tu RUT</strong>
+            <p>Sin puntos y con guión, por ejemplo <code>12345678-9</code>. Es tu clave: así nadie más ve tu resultado.</p>
+          </div>
+        </li>
+        <li>
+          <span class="num" aria-hidden="true">3</span>
+          <div><strong>Gira la ruleta</strong><p>Te mostrará a quién le regalas. ¡No se lo cuentes a nadie!</p></div>
+        </li>
+      </ol>
+      <button class="btn" data-ir="nombres">Entendido</button>
+    </section>
+
+    <section id="p-nombres" class="pantalla" aria-labelledby="t-nombres">
+      <h2 id="t-nombres" tabindex="-1">¿Quién eres?</h2>
+      <div id="lista-nombres" class="grilla"></div>
+      <button class="enlace" data-ir="tutorial">Ver de nuevo cómo funciona</button>
+    </section>
+
+    <section id="p-rut" class="pantalla" aria-labelledby="t-rut">
+      <h2 id="t-rut" tabindex="-1">Hola, <span class="nombre-actual"></span></h2>
+      <form id="form-rut" novalidate>
+        <label for="rut">Escribe tu RUT, sin puntos y con guión</label>
+        <input id="rut" name="rut" type="text" placeholder="12345678-9" autocomplete="off"
+               autocapitalize="characters" spellcheck="false" maxlength="14" required>
+        <p id="rut-error" class="error" role="alert"></p>
+        <button id="btn-rut" class="btn" type="submit">Comprobar</button>
+      </form>
+      <button class="enlace" data-ir="nombres">No soy <span class="nombre-actual"></span></button>
+    </section>
+
+    <section id="p-ruleta" class="pantalla" aria-labelledby="t-ruleta">
+      <h2 id="t-ruleta" tabindex="-1">¡Gira la ruleta, <span class="nombre-actual"></span>!</h2>
+      <div class="ruleta-caja">
+        <div class="puntero" aria-hidden="true"></div>
+        <svg id="ruleta" viewBox="-104 -104 208 208" role="img" aria-label="Ruleta con los nombres de la familia"></svg>
+        <button id="btn-girar" class="centro" type="button">Girar</button>
+      </div>
+      <div id="resultado" class="resultado" aria-live="polite" hidden>
+        <p class="te-toca">Te toca regalarle a</p>
+        <p id="receptor" class="receptor"></p>
+        <dl id="evento-resultado" class="evento"></dl>
+        <p class="secreto">🤫 Guárdalo en secreto. Si se te olvida, vuelve a entrar con tu RUT.</p>
+        <button id="btn-terminar" class="btn" type="button">Terminar</button>
+      </div>
+    </section>
+
+  </main>
+  <canvas id="confeti" aria-hidden="true"></canvas>
+  <noscript><p class="noscript">Esta página necesita JavaScript. Ábrela en Chrome, Safari o Firefox.</p></noscript>
+</body>
+</html>

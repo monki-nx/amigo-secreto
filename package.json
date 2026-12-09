@@ -1,0 +1,9 @@
+{
+  "name": "amigo-secreto",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "generar": "node generar.js"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "iteraciones": 600000,
+  "evento": {
+    "titulo": "Amigo secreto familiar 2026",
+    "monto": "$20.000 aprox.",
+    "fecha": "24 de diciembre",
+    "lugar": "Donde los abuelos"
+  },
+  "participantes": [
+    {
+      "nombre": "Ana",
+      "sal": "C4YeB/jjC0p5ukk2E8TmPg==",
+      "iv": "6tSzVyjj7wuLFuSB",
+      "cifrado": "Iz94idzcyxssuecFv45tZvbLOURGbJlZEKy+R35K3Q=="
+    },
+    {
+      "nombre": "Bruno",
+      "sal": "o/blnf1MZ7tTCuDWvN/fYg==",
+      "iv": "gXGKPafwE2F2yChd",
+      "cifrado": "WpZuhIp9XPHX0VqDnIRBedo7ZQvDjexBVoEwwnnTRnwl"
+    },
+    {
+      "nombre": "Carla",
+      "sal": "CO7bLRSykodMzNP84lReMg==",
+      "iv": "eJkoMJZn7BT7gdjL",
+      "cifrado": "i64+ClmPTnYELv9m3vhUQL78xjBtFv5Nfwwh5pbwCHI4oqE="
+    },
+    {
+      "nombre": "Diego",
+      "sal": "elfZmc1lDsMxOST/o9CFxA==",
+      "iv": "60fphPYU4Xnzmir1",
+      "cifrado": "3B4hi13CYLCcQPnWuvre9tnBhx6IcOLR4xqJsDlgtvg="
+    },
+    {
+      "nombre": "Elena",
+      "sal": "IcO9O9az4K/9oEHVceoLJw==",
+      "iv": "j98jb1CI2CAJ940n",
+      "cifrado": "P6nFqhqGz93cHHZJcGlUFXKLHyuCG6vZd/XyLtMl6dY="
+    },
+    {
+      "nombre": "Felipe",
+      "sal": "xjwEdNGB4hK6Z2iYl/rRZg==",
+      "iv": "cjHFI/8TqFg/D508",
+      "cifrado": "xCrLsbQ6X3eJt0AZE3Ss02iPX0rTwy18Jn+9WYPDd/4="
+    },
+    {
+      "nombre": "Gabriela",
+      "sal": "KDUdq/ceFlN+v52JeVIZOg==",
+      "iv": "OKBNiua6YZz8mWnR",
+      "cifrado": "/Aros91EENvy5EM3eNYLMqIOB83VmO44H7xPc803"
+    },
+    {
+      "nombre": "Hugo",
+      "sal": "uR2O/MGwveihZg2lJIjHfA==",
+      "iv": "eoemqQlN66Tz26IP",
+      "cifrado": "1Uymh242qP3PbZ2ChRiLBjP8bL62VNRWlf6iz6A0728="
+    },
+    {
+      "nombre": "Isabel",
+      "sal": "HUKKnbQnU+9HcsmRP6jPKg==",
+      "iv": "cPUzapT+og7lV/Bc",
+      "cifrado": "uUk1lV1nQjmlzMTy/0489VyYnPqDkHTKyy2xZJkiDt/o"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "evento": {
+    "titulo": "Amigo secreto familiar 2026",
+    "monto": "$20.000 aprox.",
+    "fecha": "24 de diciembre",
+    "lugar": "Donde los abuelos"
+  },
+  "participantes": [
+    { "nombre": "Ana", "rut": "11111111-1" },
+    { "nombre": "Bruno", "rut": "12345678-5" },
+    { "nombre": "Carla", "rut": "22222222-2" },
+    { "nombre": "Diego", "rut": "7654321-6" },
+    { "nombre": "Elena", "rut": "15999888-6" },
+    { "nombre": "Felipe", "rut": "20444555-9" },
+    { "nombre": "Gabriela", "rut": "18222333-6" },
+    { "nombre": "Hugo", "rut": "9876543-3" },
+    { "nombre": "Isabel", "rut": "25111222-3" }
+  ],
+  "reglas": {
+    "prohibidos": [["Ana", "Bruno"]],
+    "cicloUnico": false
+  }
+}

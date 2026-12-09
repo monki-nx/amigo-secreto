@@ -1,0 +1,3 @@
+# Datos reales (nombres y RUTs): solo en el PC del organizador, nunca en el repo.
+*.local.json
+node_modules/
