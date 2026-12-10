@@ -12,11 +12,12 @@
 </head>
 <body>
   <main class="tarjeta">
+    <p id="aviso-demo" class="aviso-demo" hidden>Modo demo: datos ficticios, no es el sorteo real.</p>
 
     <section id="p-bienvenida" class="pantalla activa" aria-labelledby="titulo">
-      <div class="icono" aria-hidden="true">🎁</div>
+      <div id="icono" class="icono" aria-hidden="true">🎁</div>
       <h1 id="titulo" tabindex="-1">Amigo secreto familiar</h1>
-      <p class="bajada">¡Bienvenido al sorteo de este año! En un minuto vas a saber a quién te toca regalarle.</p>
+      <p id="bajada" class="bajada">¡Bienvenido al sorteo de este año! En un minuto vas a saber a quién te toca regalarle.</p>
       <dl id="evento" class="evento" hidden></dl>
       <p id="error-carga" class="error" role="alert" hidden></p>
       <button id="btn-empezar" class="btn" data-ir="tutorial" disabled>Cargando…</button>
@@ -39,6 +40,10 @@
         <li>
           <span class="num" aria-hidden="true">3</span>
           <div><strong>Gira la ruleta</strong><p>Te mostrará a quién le regalas. ¡No se lo cuentes a nadie!</p></div>
+        </li>
+        <li>
+          <span class="num" aria-hidden="true">4</span>
+          <div><strong>Deja pistas</strong><p>Si quieres, escribe qué te gustaría recibir. La página se lo muestra a quien te regala a ti.</p></div>
         </li>
       </ol>
       <button class="btn" data-ir="nombres">Entendido</button>
@@ -70,14 +75,43 @@
         <button id="btn-girar" class="centro" type="button">Girar</button>
       </div>
       <div id="resultado" class="resultado" aria-live="polite" hidden>
-        <p class="te-toca">Te toca regalarle a</p>
+        <p class="te-toca">¡Listo! Te toca regalarle a</p>
         <p id="receptor" class="receptor"></p>
-        <dl id="evento-resultado" class="evento"></dl>
-        <p class="secreto">🤫 Guárdalo en secreto. Si se te olvida, vuelve a entrar con tu RUT.</p>
-        <button id="btn-terminar" class="btn" type="button">Terminar</button>
+
+        <div id="res-oficial">
+          <dl id="evento-resultado" class="evento"></dl>
+          <p class="secreto">🤫 Guárdalo en secreto. Si se te olvida, vuelve a entrar con tu RUT.</p>
+
+          <div id="prefs" class="prefs" hidden>
+            <div class="caja-pref">
+              <h3>Pistas de <span class="nombre-receptor"></span></h3>
+              <p id="pref-receptor" class="pref-texto">Cargando…</p>
+            </div>
+            <form id="form-pref" class="caja-pref">
+              <h3>¿Quieres dejar pistas para quien te regala a ti?</h3>
+              <p class="ayuda">Escribe qué te gustaría recibir: talla, colores, gustos, ideas… La página se lo muestra a quien te regala.</p>
+              <label for="pref-mia" class="oculto">Tus preferencias de regalo</label>
+              <textarea id="pref-mia" maxlength="500" rows="4" placeholder="Ej.: me encantan los libros de misterio, uso talla M, nada de chocolates 🙈"></textarea>
+              <p class="contador"><span id="pref-cuenta">0</span>/500</p>
+              <p id="pref-estado" class="estado" role="status"></p>
+              <button id="btn-pref" class="btn btn-sec" type="submit">Publicar mis preferencias</button>
+            </form>
+          </div>
+
+          <button id="btn-terminar" class="btn" type="button">Terminar</button>
+        </div>
+
+        <div id="res-santi" class="res-santi" hidden>
+          <p>¡Sorpresa! 🍼 Esto es el <strong>Modo Santi</strong> y no cuenta para el sorteo oficial.</p>
+          <p>Pero el Santi les pide a todos un regalito aparte del amigo secreto. 💛</p>
+          <button id="btn-oficial" class="btn" type="button">Ver mi amigo secreto de verdad</button>
+        </div>
       </div>
     </section>
 
+    <div class="pie">
+      <button id="btn-santi" class="btn-santi" type="button" aria-pressed="false" hidden>👶 Modo Santi</button>
+    </div>
   </main>
   <canvas id="confeti" aria-hidden="true"></canvas>
   <noscript><p class="noscript">Esta página necesita JavaScript. Ábrela en Chrome, Safari o Firefox.</p></noscript>

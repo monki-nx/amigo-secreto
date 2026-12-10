@@ -8,7 +8,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { randomInt } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { normalizarRut, rutValido } from './lib/rut.js';
-import { cifrar, descifrar, ITERACIONES } from './lib/cripto.js';
+import { cifrar, descifrar, derivarToken, sha256Hex, salAleatoria, ITERACIONES } from './lib/cripto.js';
 import { sortear, cumpleReglas } from './lib/sorteo.js';
 
 /** Lee los argumentos de la línea de comandos: [entrada] [--salida archivo]. */
@@ -28,14 +28,25 @@ export async function generar(config, { iteraciones = ITERACIONES, azar = random
   const ruts = participantes.map((p) => normalizarRut(p.rut));
   if (new Set(ruts).size !== ruts.length) throw new Error('Hay RUTs repetidos.');
 
-  const nombres = participantes.map((p) => p.nombre.trim());
-  const reglas = config.reglas ?? {};
+  const nombres = participantes.map((p) => String(p.nombre).trim().normalize('NFC'));
+  const nfc = (n) => String(n).trim().normalize('NFC');
+  const reglas = { ...(config.reglas ?? {}) };
+  if (reglas.prohibidos) reglas.prohibidos = reglas.prohibidos.map((par) => (Array.isArray(par) ? par.map(nfc) : par));
   const asignacion = sortear(nombres, reglas, azar);
 
   const sobres = [];
   for (let i = 0; i < nombres.length; i++) {
     const texto = JSON.stringify({ para: asignacion.get(nombres[i]) });
-    sobres.push({ nombre: nombres[i], ...(await cifrar(ruts[i], nombres[i], texto, iteraciones)) });
+    const santi = participantes[i].santi ? { santi: String(participantes[i].santi).trim() } : {};
+    const prefSal = salAleatoria();
+    const prefHash = await sha256Hex(await derivarToken(ruts[i], prefSal, iteraciones));
+    sobres.push({
+      nombre: nombres[i],
+      ...santi,
+      ...(await cifrar(ruts[i], nombres[i], texto, iteraciones)),
+      prefSal,
+      prefHash,
+    });
   }
 
   // Comprobación final sin mostrar nada: cada sobre se abre con su RUT y el conjunto cumple las reglas.
@@ -47,8 +58,10 @@ export async function generar(config, { iteraciones = ITERACIONES, azar = random
   }
   if (!cumpleReglas(nombres, reconstruida, reglas)) throw new Error('Falló la comprobación del sorteo.');
 
-  sobres.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
-  return { version: 1, iteraciones, evento: config.evento ?? {}, participantes: sobres };
+  // Se mantiene el orden de la configuración (el orden familiar con que aparecen en pantalla).
+  const datos = { version: 1, iteraciones, evento: config.evento ?? {}, participantes: sobres };
+  if (config.modoSanti) datos.modoSanti = config.modoSanti;
+  return datos;
 }
 
 async function main() {

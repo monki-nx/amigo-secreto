@@ -2,65 +2,93 @@
   "version": 1,
   "iteraciones": 600000,
   "evento": {
-    "titulo": "Amigo secreto familiar 2026",
-    "monto": "$20.000 aprox.",
-    "fecha": "24 de diciembre",
-    "lugar": "Donde los abuelos"
+    "titulo": "Amigo secreto familiar 2026"
   },
   "participantes": [
     {
-      "nombre": "Ana",
-      "sal": "C4YeB/jjC0p5ukk2E8TmPg==",
-      "iv": "6tSzVyjj7wuLFuSB",
-      "cifrado": "Iz94idzcyxssuecFv45tZvbLOURGbJlZEKy+R35K3Q=="
+      "nombre": "Mamá",
+      "santi": "Buabua",
+      "sal": "e0uipiEQrOj2ZAC1ulnUlg==",
+      "iv": "SKEZD+fposgjgL+q",
+      "cifrado": "5lffi0h5ZGrzNKpuuW5sz1YlYHEPcUxUVzm7lnT2ow==",
+      "prefSal": "/QIH/FuCODLMbcDntHsVrg==",
+      "prefHash": "30d1c672eea0bee98dbb5a8e23d2c0ea8d7fb250ec190d98d1df742d8d4c5e74"
     },
     {
-      "nombre": "Bruno",
-      "sal": "o/blnf1MZ7tTCuDWvN/fYg==",
-      "iv": "gXGKPafwE2F2yChd",
-      "cifrado": "WpZuhIp9XPHX0VqDnIRBedo7ZQvDjexBVoEwwnnTRnwl"
+      "nombre": "Papá",
+      "santi": "Tata",
+      "sal": "9c8YcmgNJXf6cFmXrn1iNw==",
+      "iv": "YJtO3K5wzUugkpUG",
+      "cifrado": "Sn3hb+BoTMpG2OKce9kmKwOTZEoJl+Dr8j4xJzs1Fw==",
+      "prefSal": "MfoN7/0jWVSOaG1x9f8J8w==",
+      "prefHash": "dc38d74bc31d6600ad7ca4ce5d219f4ace358ec5c3411a41997ccd3841eb8251"
     },
     {
-      "nombre": "Carla",
-      "sal": "CO7bLRSykodMzNP84lReMg==",
-      "iv": "eJkoMJZn7BT7gdjL",
-      "cifrado": "i64+ClmPTnYELv9m3vhUQL78xjBtFv5Nfwwh5pbwCHI4oqE="
+      "nombre": "Nico",
+      "santi": "Nana",
+      "sal": "j2YdNG2RnFwx/C63JBDfvA==",
+      "iv": "EM6mZ3L94zbcZH7A",
+      "cifrado": "F2CuRNqygCFPuA4uSJ6qAtM7VpMXy05pVVbmxI9x/rxw2w==",
+      "prefSal": "vz7cK71GlRen6YMm4bzE0A==",
+      "prefHash": "e4a89a79b7f2d48c2295b7262f3f426a60ef25fe2e8396c78abd589d7c286fda"
     },
     {
-      "nombre": "Diego",
-      "sal": "elfZmc1lDsMxOST/o9CFxA==",
-      "iv": "60fphPYU4Xnzmir1",
-      "cifrado": "3B4hi13CYLCcQPnWuvre9tnBhx6IcOLR4xqJsDlgtvg="
+      "nombre": "Andrés",
+      "santi": "Dede",
+      "sal": "9bnlrbHan9htNRq6iNWc6A==",
+      "iv": "8e2+A9xlgPZ9zoa2",
+      "cifrado": "o+J8RUyQDzZmC1kum811YyOT4YU6bkHM6J2Og7tEhd8r",
+      "prefSal": "FCH8kbWMLUz7EwtpwDuIzQ==",
+      "prefHash": "2f4d04a4afac7c1efe0db3f357e659b80f776068c275c242ef7f33b00da0641d"
     },
     {
-      "nombre": "Elena",
-      "sal": "IcO9O9az4K/9oEHVceoLJw==",
-      "iv": "j98jb1CI2CAJ940n",
-      "cifrado": "P6nFqhqGz93cHHZJcGlUFXKLHyuCG6vZd/XyLtMl6dY="
+      "nombre": "Maca",
+      "santi": "Mamam",
+      "sal": "KzGmuJtvLFbSkj50WQnidQ==",
+      "iv": "Sq29nC8TZ3NlfFv9",
+      "cifrado": "ZZLm3okAx06TQw6Fv+8KBZemLR2MP1ZorxZu42zf4bg=",
+      "prefSal": "T/Yi+RX2rV6975lm0/56Dw==",
+      "prefHash": "c697b8335d720f34078bb984be084d4c15456ef41284b65e98785bdf24951ebe"
     },
     {
-      "nombre": "Felipe",
-      "sal": "xjwEdNGB4hK6Z2iYl/rRZg==",
-      "iv": "cjHFI/8TqFg/D508",
-      "cifrado": "xCrLsbQ6X3eJt0AZE3Ss02iPX0rTwy18Jn+9WYPDd/4="
+      "nombre": "Nacho",
+      "santi": "Na",
+      "sal": "RKVfzU7Q7/TkOgV4jOfpOg==",
+      "iv": "EiAdJIp5i6merfsd",
+      "cifrado": "OQUobbG6nOB1Pz3Hi2ty9wBZ5Z2dtRHb1VCx0DZbPdw=",
+      "prefSal": "fZO2l0Itay1zmDQOGAwjFw==",
+      "prefHash": "955d170597148f46cecd5cbdab8f229d17298d6d8a7550e76e8712c17767ebf3"
     },
     {
-      "nombre": "Gabriela",
-      "sal": "KDUdq/ceFlN+v52JeVIZOg==",
-      "iv": "OKBNiua6YZz8mWnR",
-      "cifrado": "/Aros91EENvy5EM3eNYLMqIOB83VmO44H7xPc803"
+      "nombre": "Gabo",
+      "santi": "Papao",
+      "sal": "lfpwS0IopjJGkmO5ar2RBg==",
+      "iv": "91I6WC6PxzmiBXtt",
+      "cifrado": "Zd1AmytWDOqzimQ5M2XD43UijGofW1nrH5iBSjOO1A==",
+      "prefSal": "Zyg+TDrw9071LbImgyXiJw==",
+      "prefHash": "3a0c4582a3d4972ea16f2d4f46cb3eee631506cb43c1a7713a9e1f36294cc4f5"
     },
     {
-      "nombre": "Hugo",
-      "sal": "uR2O/MGwveihZg2lJIjHfA==",
-      "iv": "eoemqQlN66Tz26IP",
-      "cifrado": "1Uymh242qP3PbZ2ChRiLBjP8bL62VNRWlf6iz6A0728="
+      "nombre": "Franci",
+      "santi": "Caca",
+      "sal": "sgvDbqZ5b7/lcNh0KVSS1g==",
+      "iv": "Uxo1Y05vzlvfOkok",
+      "cifrado": "UkQ1gngObq8Dl51ZlgzwAM4/7CCVbZYLB76Ai8cBfQ==",
+      "prefSal": "teb9X7XGckBNCoEon80TOw==",
+      "prefHash": "dc2e49d6cc431cabfa65c8c3c035da6573cbc8e88e1f6aa4cd4d36a5dd992b64"
     },
     {
-      "nombre": "Isabel",
-      "sal": "HUKKnbQnU+9HcsmRP6jPKg==",
-      "iv": "cPUzapT+og7lV/Bc",
-      "cifrado": "uUk1lV1nQjmlzMTy/0489VyYnPqDkHTKyy2xZJkiDt/o"
+      "nombre": "Javi",
+      "santi": "Jaja",
+      "sal": "CEwczoJ6KG+3vUy84vOjQA==",
+      "iv": "viAJowd0QOIOEZvf",
+      "cifrado": "uJE0PV2iNneFWTxKQyr6v/WESiQIDN9Y9GAyn3AbZHo=",
+      "prefSal": "btwJx9th79sbJvX09THuqg==",
+      "prefHash": "4a17f3f0678560ff680e7797f78ae1adbbcd18d3cbe51494fe981c2093d3fc68"
     }
-  ]
+  ],
+  "modoSanti": {
+    "bebe": "Santi",
+    "titulo": "Amigo secreto según el Santi"
+  }
 }

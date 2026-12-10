@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { randomInt } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { normalizarRut, rutValido, digitoVerificador } from '../lib/rut.js';
-import { cifrar, descifrar } from '../lib/cripto.js';
+import { cifrar, descifrar, derivarToken, sha256Hex } from '../lib/cripto.js';
 import { sortear, cumpleReglas } from '../lib/sorteo.js';
 import { generar, leerArgumentos } from '../generar.js';
 
@@ -107,4 +107,30 @@ test('lee los argumentos de la línea de comandos', () => {
   assert.deepEqual(leerArgumentos(['x.json']), { entrada: 'x.json', salida: 'datos.json' });
   assert.deepEqual(leerArgumentos(['--salida', 'y.json', 'x.json']), { entrada: 'x.json', salida: 'y.json' });
   assert.deepEqual(leerArgumentos(['x.json', '--salida', 'y.json']), { entrada: 'x.json', salida: 'y.json' });
+});
+
+test('generar mantiene el orden, publica apodos Santi y un prefHash que solo calza con el RUT', async () => {
+  const config = JSON.parse(await readFile(new URL('../sorteo.ejemplo.json', import.meta.url), 'utf8'));
+  const datos = await generar(config, { iteraciones: POCAS });
+  assert.deepEqual(datos.participantes.map((p) => p.nombre), config.participantes.map((p) => p.nombre));
+  assert.deepEqual(datos.participantes.map((p) => p.santi), config.participantes.map((p) => p.santi));
+  assert.equal(datos.modoSanti.bebe, 'Santi');
+  const bruno = datos.participantes.find((p) => p.nombre === 'Bruno');
+  assert.equal(await sha256Hex(await derivarToken('12345678-5', bruno.prefSal, POCAS)), bruno.prefHash);
+  assert.notEqual(await sha256Hex(await derivarToken('11111111-1', bruno.prefSal, POCAS)), bruno.prefHash);
+  const token = await derivarToken('12345678-5', bruno.prefSal, POCAS);
+  assert.ok(!JSON.stringify(datos).includes(token), 'el token no se publica, solo su hash');
+});
+
+test('las reglas calzan aunque el acento venga en otra forma Unicode', async () => {
+  const config = { participantes: [
+    { nombre: 'Mam\u00e1', rut: '11111111-1' }, { nombre: 'Pap\u00e1', rut: '22222222-2' },
+    { nombre: 'Nico', rut: '12345678-5' }, { nombre: 'Andr\u00e9s', rut: '7654321-6' },
+  ], reglas: { prohibidos: [['Mama\u0301', 'Papa\u0301']] } };
+  for (let i = 0; i < 20; i++) {
+    const datos = await generar(config, { iteraciones: 10 });
+    const mama = datos.participantes.find((p) => p.nombre === 'Mam\u00e1');
+    const para = JSON.parse(await descifrar('11111111-1', 'Mam\u00e1', mama, 10)).para;
+    assert.notEqual(para, 'Pap\u00e1');
+  }
 });

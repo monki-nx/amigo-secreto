@@ -199,6 +199,61 @@ input {
 
 .noscript { position: fixed; inset: auto 0 0; margin: 0; padding: 14px; background: var(--rojo); color: #fff; text-align: center; }
 
+/* Preferencias de regalo */
+.prefs { display: grid; gap: 14px; margin: 0 0 18px; text-align: left; }
+.caja-pref { background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 14px; }
+.caja-pref h3 { margin: 0 0 8px; font-size: 1.02rem; }
+.pref-texto { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pref-texto.vacio { color: var(--suave); font-style: italic; }
+.ayuda { margin: 0 0 10px; color: var(--suave); font-size: .92rem; }
+textarea {
+  width: 100%;
+  font: inherit;
+  border: 2px solid var(--borde);
+  border-radius: 12px;
+  padding: 10px 12px;
+  resize: vertical;
+  min-height: 96px;
+}
+textarea:focus-visible { outline: 3px solid var(--oro); outline-offset: 2px; }
+.contador { margin: 4px 0 0; text-align: right; color: var(--suave); font-size: .85rem; }
+.estado { min-height: 1.3em; margin: 6px 0 10px; font-weight: 600; color: var(--verde-2); }
+.estado.error { color: var(--rojo); }
+.btn-sec { background: var(--verde-2); box-shadow: 0 4px 0 var(--verde); min-height: 48px; font-size: 1rem; }
+.btn-sec:active { box-shadow: 0 1px 0 var(--verde); }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Aviso de demo */
+.aviso-demo { margin: -10px 0 14px; padding: 6px 10px; border-radius: 10px; background: #fdecc8; color: #7a5300; font-size: .9rem; font-weight: 600; }
+
+/* Easter egg: Modo Santi */
+.pie { margin-top: 20px; }
+.btn-santi {
+  background: none;
+  border: 1px dashed var(--borde);
+  border-radius: 999px;
+  padding: 6px 14px;
+  color: var(--suave);
+  font: inherit;
+  font-size: .85rem;
+  cursor: pointer;
+  opacity: .75;
+}
+.btn-santi:hover { opacity: 1; }
+.btn-santi:disabled { opacity: .4; cursor: default; }
+body.santi {
+  --verde: #2f6690;
+  --verde-2: #6fb1d6;
+  --rojo: #e76f51;
+  --rojo-osc: #b9533a;
+  --oro: #f4c430;
+  --crema: #fffdf5;
+}
+body.santi .tarjeta { border-top-color: var(--oro); }
+body.santi .btn-santi { border-style: solid; border-color: var(--oro); background: #fff4c7; color: var(--texto); opacity: 1; }
+.res-santi { background: #fff4c7; border: 2px dashed var(--oro); border-radius: 14px; padding: 14px; }
+.res-santi p { margin: 0 0 12px; }
+
 @media (prefers-reduced-motion: reduce) {
   .pantalla.activa, .resultado { animation: none; }
   #ruleta { transition-duration: .8s; }

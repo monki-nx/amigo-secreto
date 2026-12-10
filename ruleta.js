@@ -2,6 +2,8 @@
 
 const NS = 'http://www.w3.org/2000/svg';
 const COLORES = ['#c0392b', '#1e8449', '#d4a017', '#2471a3', '#a93226', '#117a65', '#ca6f1e', '#6c3483'];
+const COLORES_SANTI = ['#5dade2', '#ec7063', '#52be80', '#eb984e', '#a569bd', '#45b39d', '#e59866', '#5499c7'];
+const COLOR_DESTACADO = '#f4c430';
 const RADIO = 100;
 
 // Punto en el círculo: ángulo en grados, medido en sentido horario desde arriba.
@@ -16,8 +18,13 @@ function crear(tag, atributos) {
   return el;
 }
 
-/** Dibuja la ruleta con los nombres dados, en ese orden. */
-export function dibujarRuleta(svg, nombres) {
+/**
+ * Dibuja la ruleta con los nombres dados, en ese orden.
+ * `destacar`: nombre que va con color propio y 👶 (Modo Santi); cambia también la paleta.
+ */
+export function dibujarRuleta(svg, nombres, { destacar = null } = {}) {
+  const paleta = destacar ? COLORES_SANTI : COLORES;
+  let k = 0;
   svg.replaceChildren();
   svg.style.transition = 'none';
   svg.style.transform = 'rotate(0deg)';
@@ -28,7 +35,8 @@ export function dibujarRuleta(svg, nombres) {
     const hasta = desde + paso;
     const [x1, y1] = punto(desde, RADIO);
     const [x2, y2] = punto(hasta, RADIO);
-    const color = COLORES[i % COLORES.length];
+    const esDestacado = nombre === destacar;
+    const color = esDestacado ? COLOR_DESTACADO : paleta[k++ % paleta.length];
     svg.append(crear('path', {
       d: `M0 0 L${x1} ${y1} A${RADIO} ${RADIO} 0 ${paso > 180 ? 1 : 0} 1 ${x2} ${y2} Z`,
       fill: color,
@@ -36,7 +44,8 @@ export function dibujarRuleta(svg, nombres) {
       'stroke-width': 1.2,
     }));
     // Texto a lo largo del radio, desde cerca del centro hacia el borde.
-    const tamano = Math.max(7, Math.min(12, 64 / Math.max(nombre.length, 1) / 0.6));
+    const largo = nombre.length + (nombre === destacar ? 2 : 0);
+    const tamano = Math.max(7, Math.min(12, 64 / Math.max(largo, 1) / 0.6));
     const texto = crear('text', {
       x: 64,
       y: 0,
@@ -45,7 +54,7 @@ export function dibujarRuleta(svg, nombres) {
       'font-size': tamano.toFixed(1),
       transform: `rotate(${desde + paso / 2 - 90})`,
     });
-    texto.textContent = nombre;
+    texto.textContent = esDestacado ? `${nombre} 👶` : nombre;
     svg.append(texto);
   });
   svg.append(crear('circle', { r: 4, fill: '#e9b949' }));

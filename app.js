@@ -1,13 +1,29 @@
 import { normalizarRut, rutValido } from './lib/rut.js';
-import { descifrar } from './lib/cripto.js';
+import { descifrar, derivarToken } from './lib/cripto.js';
+import { crearPreferencias, MAX_PREFERENCIA } from './preferencias.js';
 import { dibujarRuleta, girar } from './ruleta.js';
 import { lanzarConfeti } from './confeti.js';
 
 const $ = (selector) => document.querySelector(selector);
 
+// ?demo carga datos ficticios (datos.ejemplo.json) para probar sin tocar el sorteo real.
+const DEMO = new URLSearchParams(location.search).has('demo');
+const BAJADA = '¡Bienvenido al sorteo de este año! En un minuto vas a saber a quién te toca regalarle.';
+
 let datos = null;
-let actual = null; // nombre de quien está usando la página
+let actual = null; // nombre oficial de quien usa la página
 let receptor = null; // a quién le regala (solo en memoria; no se guarda en el navegador)
+let modoSanti = false; // easter egg: no es parte del sorteo oficial
+let girando = false;
+let etiquetasRuleta = [];
+let preferencias = crearPreferencias('');
+let tokenPref = null; // permite publicar mis preferencias (solo en memoria)
+let objetivoRuleta = null;
+
+const bebe = () => datos?.modoSanti?.bebe ?? 'Santi';
+const participante = (nombre) => datos.participantes.find((p) => p.nombre === nombre);
+/** Nombre que se ve en pantalla: el apodo oficial o, en Modo Santi, como lo llama el Santi. */
+const visible = (nombre) => (modoSanti ? participante(nombre)?.santi ?? nombre : nombre);
 
 function ir(pantalla) {
   for (const p of document.querySelectorAll('.pantalla')) p.classList.toggle('activa', p.id === `p-${pantalla}`);
@@ -37,25 +53,54 @@ function barajar(lista) {
   return copia;
 }
 
-function elegir(nombre) {
-  actual = nombre;
-  receptor = null;
-  for (const el of document.querySelectorAll('.nombre-actual')) el.textContent = nombre;
-  $('#rut').value = '';
-  $('#rut-error').textContent = '';
-  ir('rut');
-}
-
 function pintarNombres() {
   const lista = $('#lista-nombres');
   lista.replaceChildren();
   for (const { nombre } of datos.participantes) {
     const boton = document.createElement('button');
     boton.type = 'button';
-    boton.textContent = nombre;
+    boton.textContent = visible(nombre);
     boton.addEventListener('click', () => elegir(nombre));
     lista.append(boton);
   }
+}
+
+function pintarNombreActual() {
+  for (const el of document.querySelectorAll('.nombre-actual')) el.textContent = actual ? visible(actual) : '';
+}
+
+function aplicarModo() {
+  document.body.classList.toggle('santi', modoSanti);
+  const boton = $('#btn-santi');
+  boton.setAttribute('aria-pressed', String(modoSanti));
+  boton.textContent = modoSanti ? 'Salir del Modo Santi' : '👶 Modo Santi';
+  const titulo = modoSanti
+    ? datos.modoSanti?.titulo ?? `Amigo secreto según el ${bebe()}`
+    : datos.evento?.titulo ?? 'Amigo secreto familiar';
+  $('#titulo').textContent = titulo;
+  document.title = titulo;
+  $('#icono').textContent = modoSanti ? '🍼' : '🎁';
+  $('#bajada').textContent = modoSanti
+    ? `Modo Santi activado: aquí todos se llaman como los llama el ${bebe()}. 👶`
+    : BAJADA;
+  pintarNombres();
+  pintarNombreActual();
+  if ($('#p-ruleta').classList.contains('activa') && receptor) prepararRuleta();
+}
+
+function alternarModoSanti() {
+  if (girando) return;
+  modoSanti = !modoSanti;
+  aplicarModo();
+}
+
+function elegir(nombre) {
+  actual = nombre;
+  receptor = null;
+  pintarNombreActual();
+  $('#rut').value = '';
+  $('#rut-error').textContent = '';
+  ir('rut');
 }
 
 async function comprobarRut(evento) {
@@ -75,13 +120,17 @@ async function comprobarRut(evento) {
   boton.disabled = true;
   boton.textContent = 'Comprobando…';
   try {
-    const sobre = datos.participantes.find((p) => p.nombre === actual);
-    const texto = await descifrar(rut, actual, sobre, datos.iteraciones);
+    const yo = participante(actual);
+    const [texto, token] = await Promise.all([
+      descifrar(rut, actual, yo, datos.iteraciones),
+      preferencias.activo && yo.prefSal ? derivarToken(rut, yo.prefSal, datos.iteraciones) : null,
+    ]);
     if (!texto) {
-      error.textContent = `Ese RUT no corresponde a ${actual}.`;
+      error.textContent = `Ese RUT no corresponde a ${visible(actual)}.`;
       return;
     }
     receptor = JSON.parse(texto).para;
+    tokenPref = token;
     prepararRuleta();
     ir('ruleta');
   } finally {
@@ -90,11 +139,17 @@ async function comprobarRut(evento) {
   }
 }
 
-let nombresRuleta = [];
-
 function prepararRuleta() {
-  nombresRuleta = barajar(datos.participantes.map((p) => p.nombre).filter((n) => n !== actual));
-  dibujarRuleta($('#ruleta'), nombresRuleta);
+  const otros = datos.participantes.filter((p) => p.nombre !== actual);
+  if (modoSanti) {
+    // Broma: el Santi entra a la ruleta y a todos les toca él.
+    etiquetasRuleta = barajar([...otros.map((p) => p.santi ?? p.nombre), bebe()]);
+    objetivoRuleta = bebe();
+  } else {
+    etiquetasRuleta = barajar(otros.map((p) => p.nombre));
+    objetivoRuleta = receptor;
+  }
+  dibujarRuleta($('#ruleta'), etiquetasRuleta, { destacar: modoSanti ? bebe() : null });
   $('#btn-girar').disabled = false;
   $('#btn-girar').textContent = 'Girar';
   $('#resultado').hidden = true;
@@ -103,25 +158,105 @@ function prepararRuleta() {
 
 async function girarRuleta() {
   const boton = $('#btn-girar');
+  girando = true;
   boton.disabled = true;
+  $('#btn-santi').disabled = true;
   boton.textContent = '…';
-  await girar($('#ruleta'), nombresRuleta.indexOf(receptor), nombresRuleta.length);
-  boton.textContent = '🎁';
-  $('#receptor').textContent = receptor;
-  mostrarEvento($('#evento-resultado'), datos.evento ?? {});
+  await girar($('#ruleta'), etiquetasRuleta.indexOf(objetivoRuleta), etiquetasRuleta.length);
+  girando = false;
+  $('#btn-santi').disabled = false;
+  boton.textContent = modoSanti ? '👶' : '🎁';
+
+  $('#receptor').textContent = modoSanti ? `${bebe()} 👶` : receptor;
+  $('#res-santi').hidden = !modoSanti;
+  $('#res-oficial').hidden = modoSanti;
+  mostrarEvento($('#evento-resultado'), modoSanti ? {} : datos.evento ?? {});
   $('#t-ruleta').hidden = true;
   $('#resultado').hidden = false;
+  if (!modoSanti) cargarPreferencias();
   navigator.vibrate?.(200);
   lanzarConfeti($('#confeti'));
   $('#resultado').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
+async function cargarPreferencias() {
+  const caja = $('#prefs');
+  caja.hidden = !(preferencias.activo && tokenPref);
+  if (caja.hidden) return;
+  for (const el of document.querySelectorAll('.nombre-receptor')) el.textContent = receptor;
+  const delReceptor = $('#pref-receptor');
+  delReceptor.textContent = 'Cargando…';
+  delReceptor.classList.remove('vacio');
+  $('#pref-estado').textContent = '';
+  const [suya, mia] = await Promise.allSettled([preferencias.leer(receptor), preferencias.leer(actual)]);
+  if (suya.status === 'fulfilled' && suya.value.trim()) {
+    delReceptor.textContent = suya.value;
+  } else {
+    delReceptor.textContent = suya.status === 'fulfilled'
+      ? `${receptor} todavía no deja pistas. Vuelve a mirar más adelante.`
+      : 'No se pudieron cargar las pistas. Intenta de nuevo más tarde.';
+    delReceptor.classList.add('vacio');
+  }
+  if (mia.status === 'fulfilled') {
+    $('#pref-mia').value = mia.value;
+    actualizarContador();
+    $('#btn-pref').textContent = mia.value.trim() ? 'Actualizar mis preferencias' : 'Publicar mis preferencias';
+  }
+}
+
+function actualizarContador() {
+  $('#pref-cuenta').textContent = String($('#pref-mia').value.length);
+}
+
+async function publicarPreferencias(evento) {
+  evento.preventDefault();
+  const estado = $('#pref-estado');
+  const boton = $('#btn-pref');
+  const texto = $('#pref-mia').value.trim().slice(0, MAX_PREFERENCIA);
+  boton.disabled = true;
+  estado.textContent = 'Publicando…';
+  estado.classList.remove('error');
+  try {
+    await preferencias.guardar(actual, tokenPref, texto);
+    estado.textContent = texto
+      ? '¡Listo! Tu amigo secreto ya puede ver tus pistas. 🎁'
+      : 'Listo: borraste tus preferencias.';
+    boton.textContent = texto ? 'Actualizar mis preferencias' : 'Publicar mis preferencias';
+  } catch (error) {
+    estado.textContent = `No se pudo publicar: ${error.message}`;
+    estado.classList.add('error');
+  } finally {
+    boton.disabled = false;
+  }
+}
+
+function verOficial() {
+  modoSanti = false;
+  aplicarModo(); // vuelve a dibujar la ruleta oficial, lista para girar
+  $('#t-ruleta').focus({ preventScroll: true });
+}
+
 function terminar() {
   actual = null;
   receptor = null;
+  tokenPref = null;
   $('#rut').value = '';
   $('#receptor').textContent = '';
+  $('#pref-mia').value = '';
+  $('#prefs').hidden = true;
+  pintarNombreActual();
   ir('bienvenida');
+}
+
+/** URL del servicio de preferencias (config.json). En demo solo se usa el servidor de prueba local. */
+async function urlPreferencias() {
+  try {
+    const config = await (await fetch('config.json', { cache: 'no-store' })).json();
+    const url = config.preferenciasUrl ?? '';
+    return DEMO && !url.startsWith('/') ? '' : url;
+  } catch {
+    return '';
+  }
 }
 
 async function iniciar() {
@@ -131,20 +266,22 @@ async function iniciar() {
   $('#form-rut').addEventListener('submit', comprobarRut);
   $('#btn-girar').addEventListener('click', girarRuleta);
   $('#btn-terminar').addEventListener('click', terminar);
+  $('#btn-oficial').addEventListener('click', verOficial);
+  $('#btn-santi').addEventListener('click', alternarModoSanti);
+  $('#form-pref').addEventListener('submit', publicarPreferencias);
+  $('#pref-mia').addEventListener('input', actualizarContador);
 
   const empezar = $('#btn-empezar');
   try {
     if (!globalThis.crypto?.subtle) throw new Error('Tu navegador es muy antiguo o la página no se abrió con https.');
-    const respuesta = await fetch('datos.json', { cache: 'no-store' });
+    const respuesta = await fetch(DEMO ? 'datos.ejemplo.json' : 'datos.json', { cache: 'no-store' });
     if (!respuesta.ok) throw new Error('Todavía no hay sorteo publicado.');
     datos = await respuesta.json();
-    const titulo = datos.evento?.titulo;
-    if (titulo) {
-      $('#titulo').textContent = titulo;
-      document.title = titulo;
-    }
+    preferencias = crearPreferencias(await urlPreferencias());
+    if (DEMO) $('#aviso-demo').hidden = false;
+    $('#btn-santi').hidden = !datos.modoSanti;
+    aplicarModo();
     mostrarEvento($('#evento'), datos.evento ?? {});
-    pintarNombres();
     empezar.disabled = false;
     empezar.textContent = 'Empezar';
   } catch (error) {

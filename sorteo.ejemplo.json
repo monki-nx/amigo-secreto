@@ -5,19 +5,64 @@
     "fecha": "24 de diciembre",
     "lugar": "Donde los abuelos"
   },
+  "modoSanti": {
+    "bebe": "Santi",
+    "titulo": "Amigo secreto según el Santi"
+  },
   "participantes": [
-    { "nombre": "Ana", "rut": "11111111-1" },
-    { "nombre": "Bruno", "rut": "12345678-5" },
-    { "nombre": "Carla", "rut": "22222222-2" },
-    { "nombre": "Diego", "rut": "7654321-6" },
-    { "nombre": "Elena", "rut": "15999888-6" },
-    { "nombre": "Felipe", "rut": "20444555-9" },
-    { "nombre": "Gabriela", "rut": "18222333-6" },
-    { "nombre": "Hugo", "rut": "9876543-3" },
-    { "nombre": "Isabel", "rut": "25111222-3" }
+    {
+      "nombre": "Ana",
+      "rut": "11111111-1",
+      "santi": "Aná"
+    },
+    {
+      "nombre": "Bruno",
+      "rut": "12345678-5",
+      "santi": "Bubu"
+    },
+    {
+      "nombre": "Carla",
+      "rut": "22222222-2",
+      "santi": "Caca"
+    },
+    {
+      "nombre": "Diego",
+      "rut": "7654321-6",
+      "santi": "Didi"
+    },
+    {
+      "nombre": "Elena",
+      "rut": "15999888-6",
+      "santi": "Lele"
+    },
+    {
+      "nombre": "Felipe",
+      "rut": "20444555-9",
+      "santi": "Fefe"
+    },
+    {
+      "nombre": "Gabriela",
+      "rut": "18222333-6",
+      "santi": "Gagi"
+    },
+    {
+      "nombre": "Hugo",
+      "rut": "9876543-3",
+      "santi": "Huhu"
+    },
+    {
+      "nombre": "Isabel",
+      "rut": "25111222-3",
+      "santi": "Isa"
+    }
   ],
   "reglas": {
-    "prohibidos": [["Ana", "Bruno"]],
+    "prohibidos": [
+      [
+        "Ana",
+        "Bruno"
+      ]
+    ],
     "cicloUnico": false
   }
 }

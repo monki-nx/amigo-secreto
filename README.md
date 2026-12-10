@@ -1,43 +1,61 @@
 # Amigo secreto familiar
 
-Página estática para sortear el amigo secreto de la familia. Cada persona entra al link, elige su nombre, escribe su
-RUT y una ruleta le muestra a quién le regala. Nadie más puede ver su resultado sin su RUT.
+Página estática para sortear el amigo secreto de la familia: https://monki-nx.github.io/amigo-secreto/
+
+Cada persona entra al link, elige su nombre, escribe su RUT y una ruleta le muestra a quién le regala. Después puede
+dejar pistas de regalo para quien le regala a ella y ver las pistas de su amigo secreto.
 
 ## Cómo funciona
 
 - El sorteo se hace una vez, en el PC del organizador, con `generar.js`.
 - El resultado de cada persona se cifra con su RUT (PBKDF2-SHA256 de 600.000 iteraciones + AES-GCM). La página solo
-  publica los nombres y los resultados cifrados: los RUT no salen del PC del organizador.
+  publica apodos y resultados cifrados: los RUT no salen del PC del organizador.
 - La ruleta es decorativa: siempre se detiene en el nombre ya sorteado.
+- **Preferencias de regalo:** se guardan en línea en una Google Sheet a través de un Apps Script gratuito
+  (`apps-script/Codigo.gs`). El servicio no sabe quién le regala a quién. Cualquiera puede leer las pistas, pero solo
+  quien tiene el RUT puede escribir las suyas: el navegador deriva un token del RUT y el servicio compara su SHA-256
+  con el `prefHash` publicado en `datos.json`.
+- **Modo Santi** (easter egg): el botón 👶 cambia los nombres a como los llama el Santi, lo mete en la ruleta y a
+  todos les toca él. No es parte del sorteo oficial: es una invitación a llevarle un regalito aparte.
 
-**Límites:** quien conozca el RUT de otra persona puede ver el resultado de esa persona. El organizador también podría
-verlos todos (el script no los muestra). Es un filtro para una familia, no una caja fuerte.
+**Límites:** quien conozca el RUT de otra persona puede ver su resultado y editar sus pistas. El organizador también
+podría ver todos los resultados (el script no los muestra). Es un filtro para una familia, no una caja fuerte.
 
-## Hacer el sorteo real
+## Hacer o rehacer el sorteo
 
-1. Copia el ejemplo: `cp sorteo.ejemplo.json sorteo.local.json` (git lo ignora).
-2. Escribe los nombres, los RUT y las reglas en `sorteo.local.json`.
-3. Genera: `node generar.js`. Se reescribe `datos.json` y no se muestra ningún par.
-4. Publica: `git add datos.json && git commit -m "Sorteo 2026" && git push`.
+1. `cp sorteo.ejemplo.json sorteo.local.json` (git lo ignora) y llena apodos, apodos Santi, RUT y reglas.
+2. `node generar.js`: reescribe `datos.json` sin mostrar ningún par.
+3. `git add datos.json && git commit -m "Sorteo" && git push`.
+
+Rehacer el sorteo cambia los pares **y** las claves de las preferencias: hazlo antes de mandar el link.
 
 ### Reglas
 
 ```json
-"reglas": {
-  "prohibidos": [["Ana", "Bruno"]],
-  "cicloUnico": false
-}
+"reglas": { "prohibidos": [["Mamá", "Papá"]], "cicloUnico": false }
 ```
 
 - `prohibidos`: pares que no se regalan entre sí, en ningún sentido.
 - `cicloUnico`: si es `true`, se forma una sola cadena (A → B → … → A).
 
+## Activar las preferencias (una vez, unos 5 minutos)
+
+1. Con tu cuenta **personal** de Google, crea una Google Sheet nueva (por ejemplo, "Amigo secreto - preferencias").
+2. En la hoja: **Extensiones → Apps Script**. Borra lo que haya y pega el contenido de `apps-script/Codigo.gs`. Guarda.
+3. Elige la función `prepararHoja` y presiona **Ejecutar**. Autoriza los permisos: crea la pestaña "Preferencias".
+4. **Implementar → Nueva implementación → Aplicación web**. Ejecutar como: **Yo**. Quién tiene acceso:
+   **Cualquier usuario**. Implementa y copia la URL que termina en `/exec`.
+5. Pega esa URL en `config.json` (`"preferenciasUrl": "https://script.google.com/macros/s/…/exec"`), haz commit y
+   push.
+
+Si cambias `Codigo.gs`, publica una **nueva versión** de la misma implementación para que la URL no cambie.
+
 ## Probar en local
 
 ```bash
-npm test
-python -m http.server 8765   # y abre http://127.0.0.1:8765
+npm test                      # 12 tests
+node dev/servidor-prueba.js   # http://127.0.0.1:8765/?demo  (incluye un servicio de preferencias de prueba)
 ```
 
-El `datos.json` del repo trae datos ficticios hasta que se genere el sorteo real. RUT de prueba: Ana `11111111-1`,
-Bruno `12345678-5`, Carla `22222222-2`, Diego `7654321-6`.
+`?demo` carga `datos.ejemplo.json`, con datos ficticios. RUT de prueba: Ana `11111111-1`, Bruno `12345678-5`,
+Carla `22222222-2`, Diego `7654321-6`. En GitHub Pages, `?demo` funciona sin preferencias.

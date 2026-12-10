@@ -1,0 +1,37 @@
+// Cliente del servicio de preferencias de regalo (Google Apps Script + Google Sheet).
+// El servicio no sabe quién le regala a quién: solo guarda "nombre -> texto".
+// Leer es libre; escribir exige el token que se deriva del RUT (el servicio compara su SHA-256).
+
+export const MAX_PREFERENCIA = 500;
+
+export function crearPreferencias(url) {
+  const activo = Boolean(url);
+
+  async function pedir(respuesta) {
+    let cuerpo;
+    try {
+      cuerpo = await respuesta.json();
+    } catch {
+      throw new Error('El servicio de preferencias no respondió bien.');
+    }
+    if (!respuesta.ok || !cuerpo.ok) throw new Error(cuerpo.error ?? 'El servicio de preferencias falló.');
+    return cuerpo;
+  }
+
+  return {
+    activo,
+    async leer(nombre) {
+      const respuesta = await fetch(`${url}?nombre=${encodeURIComponent(nombre)}`, { cache: 'no-store' });
+      return (await pedir(respuesta)).texto ?? '';
+    },
+    async guardar(nombre, token, texto) {
+      // Cuerpo como texto plano: así el navegador no hace preflight CORS (Apps Script no lo soporta).
+      const respuesta = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ nombre, token, texto: texto.slice(0, MAX_PREFERENCIA) }),
+      });
+      await pedir(respuesta);
+    },
+  };
+}
