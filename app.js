@@ -331,7 +331,7 @@ function mostrarResultado({ celebrar }) {
   $('#res-santi').hidden = !modoSanti;
   $('#res-oficial').hidden = modoSanti;
   mostrarEvento($('#evento-resultado'), modoSanti ? {} : datos.evento ?? {});
-  $('#btn-seguir').textContent = misMascotas.length ? 'Espera, ¿no olvidas algo? 🐶' : 'Ver resumen final';
+  $('#btn-seguir').textContent = misMascotas.length ? 'Espera, ¡cambios de última hora!' : 'Ver resumen final';
   $('#t-ruleta').hidden = true;
   $('#resultado').hidden = false;
   if (!modoSanti) cargarPreferencias();
@@ -429,7 +429,7 @@ function prepararMascotas() {
   const propias = new Set(misMascotas.map((m) => m.nombre));
   const candidatas = (datos.mascotas ?? []).map((m) => m.nombre).filter((n) => !propias.has(n));
   const nombres = misMascotas.map((m) => m.nombre);
-  $('#t-mascotas-1').textContent = 'La Marti dice: ¡los perritos también participan! 🐾';
+  $('#t-mascotas-1').textContent = 'La Marti dice: ¡los perritos también participan! 🐩🐾';
   $('#t-mascotas-2').textContent = nombres.length > 1
     ? `Giren la ruleta, ${listaNombres(nombres)}`
     : `Gira la ruleta, ${nombres[0]}`;
