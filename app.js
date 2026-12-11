@@ -694,7 +694,27 @@ function restaurarSesion() {
   }
 }
 
+/** Copos de nieve cayendo detrás de la tarjeta (se omiten si el sistema pide reducir el movimiento). */
+function nevar() {
+  const capa = $('#nieve');
+  if (!capa || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cuantos = innerWidth < 600 ? 28 : 50;
+  for (let i = 0; i < cuantos; i++) {
+    const c = document.createElement('span');
+    c.className = 'copo';
+    c.textContent = Math.random() < 0.5 ? '❄' : '•';
+    c.style.left = `${Math.random() * 100}%`;
+    c.style.fontSize = `${7 + Math.random() * 12}px`;
+    c.style.opacity = String(0.5 + Math.random() * 0.5);
+    c.style.animationDuration = `${8 + Math.random() * 10}s`;
+    c.style.animationDelay = `${-Math.random() * 18}s`;
+    c.style.setProperty('--d', `${-40 + Math.random() * 80}px`);
+    capa.append(c);
+  }
+}
+
 async function iniciar() {
+  nevar();
   for (const boton of document.querySelectorAll('[data-ir]')) {
     boton.addEventListener('click', () => ir(boton.dataset.ir));
   }

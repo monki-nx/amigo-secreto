@@ -1,13 +1,20 @@
 :root {
-  --verde: #123d2c;
-  --verde-2: #1d5c42;
-  --rojo: #c0392b;
-  --rojo-osc: #962d22;
-  --oro: #e9b949;
-  --crema: #fffaf0;
-  --texto: #2b2420;
-  --suave: #6f625a;
-  --borde: #eadfcd;
+  /* Tema "bastón de caramelo" con fondo de puntos (elegido por Ignacio el 2026-12-11). */
+  --fondo: #fff8f8;
+  --tarjeta: #ffffff;
+  --texto: #2b2426;
+  --rojo: #d62839;
+  --verde: #2a9d5c;
+  --oro: #f2c14e;
+  --nieve: #e7b8bd;
+  /* Derivados */
+  --rojo-osc: #a11e2b;
+  --verde-osc: #1d6e40;
+  --suave: #807c7d;
+  --borde: #d9ede2;
+  --caja: #fffcfc;
+  --suave-fondo: #eaf5ef;
+  --crema: var(--tarjeta);
   --radio: 18px;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   color: var(--texto);
@@ -22,26 +29,44 @@ body {
   min-height: 100dvh;
   display: grid;
   place-items: center;
-  /* Arriba se deja espacio para los botones fijos de las esquinas (👶 y ✕). */
-  padding: max(84px, calc(env(safe-area-inset-top) + 72px)) 16px max(16px, env(safe-area-inset-bottom));
-  background:
-    radial-gradient(circle at 20% 10%, rgba(233, 185, 73, .18) 0 2px, transparent 3px) 0 0 / 46px 46px,
-    radial-gradient(circle at 70% 60%, rgba(255, 255, 255, .10) 0 1.5px, transparent 2.5px) 0 0 / 34px 34px,
-    linear-gradient(160deg, var(--verde-2), var(--verde) 60%);
+  /* Arriba se deja espacio para los botones fijos de las esquinas (👶 y ✕) y el gorro de la tarjeta. */
+  padding: max(108px, calc(env(safe-area-inset-top) + 96px)) 16px max(24px, env(safe-area-inset-bottom));
+  background-color: var(--fondo);
+  /* Puntos pintados, como en el tema "nieve clásica", con el color de la nieve. */
+  background-image:
+    radial-gradient(circle at 20% 20%, color-mix(in srgb, var(--nieve) 45%, transparent) 0 2px, transparent 3px),
+    radial-gradient(circle at 70% 60%, color-mix(in srgb, var(--nieve) 35%, transparent) 0 1.5px, transparent 2.5px);
+  background-size: 40px 40px, 30px 30px;
 }
+
+/* Nieve cayendo (capa fija detrás de la tarjeta) */
+#nieve { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.copo { position: absolute; top: -14px; color: var(--nieve); user-select: none; animation: caer linear infinite; }
+@keyframes caer { to { transform: translateY(var(--h, 110vh)) translateX(var(--d, 20px)) rotate(240deg); } }
 
 .tarjeta {
   position: relative;
+  z-index: 1;
   width: 100%;
   max-width: 460px;
   transition: max-width .25s ease;
-  background: var(--crema);
   border-radius: var(--radio);
-  box-shadow: 0 18px 50px rgba(0, 0, 0, .35);
-  padding: 28px 22px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .14);
+  padding: 28px 22px 46px;
   text-align: center;
-  border-top: 6px solid var(--rojo);
+  /* Borde a rayas de bastón de caramelo */
+  border: 7px solid transparent;
+  background-image: linear-gradient(var(--tarjeta), var(--tarjeta)),
+    repeating-linear-gradient(-45deg, var(--rojo) 0 10px, var(--tarjeta) 10px 20px);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
 }
+/* Decoraciones de la tarjeta */
+.luces { position: absolute; left: 12px; right: 12px; top: -9px; height: 20px; width: calc(100% - 24px); z-index: 3; pointer-events: none; }
+.gorro-tarjeta { position: absolute; width: 66px; top: -38px; right: -18px; transform: rotate(24deg); z-index: 4; pointer-events: none; }
+.acebo { position: absolute; width: 44px; bottom: 8px; left: 50%; transform: translateX(-50%); pointer-events: none; }
+.icono { position: relative; display: inline-block; }
+.gorro-icono { position: absolute; width: 52px; top: -28px; left: 50%; transform: translateX(-28%) rotate(14deg); pointer-events: none; }
 
 .pantalla { display: none; }
 .pantalla.activa { display: block; animation: aparecer .35s ease-out; }
@@ -52,7 +77,7 @@ h1, h2 { margin: 0 0 12px; line-height: 1.2; outline: none; }
 h1 { font-size: 1.75rem; white-space: pre-line; }
 h2 { font-size: 1.4rem; padding: 0 34px; }
 
-.icono { font-size: 3.6rem; line-height: 1; margin-bottom: 10px; }
+.icono { font-size: 3.6rem; line-height: 1; margin: 8px 0 10px; }
 .bajada { color: var(--suave); font-size: 1.05rem; margin: 0 0 18px; }
 
 .evento {
@@ -60,7 +85,7 @@ h2 { font-size: 1.4rem; padding: 0 34px; }
   grid-template-columns: auto 1fr;
   gap: 6px 12px;
   text-align: left;
-  background: #fff;
+  background: var(--caja);
   border: 1px solid var(--borde);
   border-radius: 12px;
   padding: 12px 14px;
@@ -108,11 +133,11 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--oro); outli
   width: 34px; height: 34px;
   border-radius: 50%;
   background: var(--verde);
-  color: var(--oro);
+  color: #fff;
   display: grid; place-items: center;
   font-weight: 800;
 }
-code { background: #f3ead9; padding: 1px 6px; border-radius: 6px; font-size: .95em; }
+code { background: var(--suave-fondo); padding: 1px 6px; border-radius: 6px; font-size: .95em; }
 
 .grilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 @media (max-width: 340px) { .grilla { grid-template-columns: repeat(2, 1fr); } }
@@ -182,7 +207,7 @@ input {
   width: 76px; height: 76px;
   border-radius: 50%;
   border: 4px solid var(--oro);
-  background: var(--crema);
+  background: var(--tarjeta);
   color: var(--rojo);
   font: inherit;
   font-weight: 800;
@@ -204,7 +229,7 @@ input {
 
 /* Preferencias de regalo */
 .prefs { display: grid; gap: 14px; margin: 0 0 18px; text-align: left; }
-.caja-pref { background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 14px; }
+.caja-pref { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 14px; padding: 14px; }
 .caja-pref h3 { margin: 0 0 8px; font-size: 1.02rem; }
 .pref-texto { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .pref-texto.vacio { color: var(--suave); font-style: italic; }
@@ -221,10 +246,10 @@ textarea {
 }
 textarea:focus-visible { outline: 3px solid var(--oro); outline-offset: 2px; }
 .contador { margin: 4px 0 0; text-align: right; color: var(--suave); font-size: .85rem; }
-.estado { min-height: 1.3em; margin: 6px 0 10px; font-weight: 600; color: var(--verde-2); }
+.estado { min-height: 1.3em; margin: 6px 0 10px; font-weight: 600; color: var(--verde-osc); }
 .estado.error { color: var(--rojo); }
-.btn-sec { background: var(--verde-2); box-shadow: 0 4px 0 var(--verde); min-height: 48px; font-size: 1rem; }
-.btn-sec:active { box-shadow: 0 1px 0 var(--verde); }
+.btn-sec { background: var(--verde); box-shadow: 0 4px 0 var(--verde-osc); min-height: 48px; font-size: 1rem; }
+.btn-sec:active { box-shadow: 0 1px 0 var(--verde-osc); }
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Aviso de demo */
@@ -234,7 +259,7 @@ textarea:focus-visible { outline: 3px solid var(--oro); outline-offset: 2px; }
   height: 40px;
   border: 0;
   border-radius: 50%;
-  background: #f3ead9;
+  background: var(--tarjeta);
   color: var(--texto);
   font: inherit;
   font-size: 1.1rem;
@@ -250,24 +275,23 @@ textarea:focus-visible { outline: 3px solid var(--oro); outline-offset: 2px; }
 .esquina { position: fixed; top: max(12px, env(safe-area-inset-top)); z-index: 20; }
 .esquina-izq { left: max(12px, env(safe-area-inset-left)); }
 .esquina-der { right: max(12px, env(safe-area-inset-right)); }
-/* ✕: sin marco ni fondo, solo el símbolo blanco semitransparente. */
+/* ✕: sin marco ni fondo, solo el símbolo semitransparente (oscuro, porque el fondo es claro). */
 .btn-x {
   width: 60px;
   height: 60px;
   padding: 0;
   border: 0;
   background: none;
-  color: rgba(255, 255, 255, .6);
+  color: color-mix(in srgb, var(--texto) 50%, transparent);
   font: inherit;
   font-size: 2.55rem;
   line-height: 1;
   cursor: pointer;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, .25);
   transition: color .15s;
 }
-.btn-x:hover, .btn-x:focus-visible { color: rgba(255, 255, 255, .95); }
-.btn-x:disabled { color: rgba(255, 255, 255, .25); cursor: default; }
-.btn-atras { position: absolute; top: 10px; left: 10px; z-index: 3; font-size: 1.2rem; }
+.btn-x:hover, .btn-x:focus-visible { color: color-mix(in srgb, var(--texto) 85%, transparent); }
+.btn-x:disabled { color: color-mix(in srgb, var(--texto) 20%, transparent); cursor: default; }
+.btn-atras { position: absolute; top: 10px; left: 10px; z-index: 3; font-size: 1.2rem; background: var(--suave-fondo); box-shadow: none; }
 .btn-redondo:disabled { opacity: .45; cursor: default; }
 .btn-santi { width: 60px; height: 60px; }
 .santi-icono { font-size: 2.25rem; }
@@ -278,14 +302,17 @@ textarea:focus-visible { outline: 3px solid var(--oro); outline-offset: 2px; }
 
 /* Easter egg: Modo Santi */
 body.santi {
-  --verde: #2f6690;
-  --verde-2: #6fb1d6;
+  --fondo: #eef6fc;
+  --nieve: #a9c6df;
   --rojo: #e76f51;
   --rojo-osc: #b9533a;
+  --verde: #2f6690;
+  --verde-osc: #234d6c;
   --oro: #f4c430;
-  --crema: #fffdf5;
+  --borde: #d5e6f2;
+  --caja: #f7fbfe;
+  --suave-fondo: #e3eef7;
 }
-body.santi .tarjeta { border-top-color: var(--oro); }
 
 /* Tarjeta ancha (pantalla de perritos: dos columnas) */
 .tarjeta.ancha { max-width: 720px; }
@@ -314,11 +341,11 @@ body.santi .tarjeta { border-top-color: var(--oro); }
 /* Resumen final */
 .resumen { display: grid; gap: 14px; margin: 4px 0 18px; text-align: left; }
 .resumen .evento { margin: 0; }
-.bloque-resumen { display: grid; gap: 10px; background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 14px; }
-.bloque-resumen h3 { margin: 0; font-size: 1.05rem; }
-.bloque-resumen .caja-pref { background: #fffaf0; }
-.editar-pistas .caja-pref { background: #fffaf0; }
-.desplegable { border: 1px solid var(--borde); border-radius: 12px; background: #fffaf0; }
+.bloque-resumen { display: grid; gap: 10px; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 14px; padding: 14px; }
+.bloque-resumen h3 { margin: 0; font-size: 1.05rem; color: var(--verde-osc); }
+.bloque-resumen .caja-pref { background: var(--caja); }
+.editar-pistas .caja-pref { background: var(--caja); }
+.desplegable { border: 1px solid var(--borde); border-radius: 12px; background: var(--caja); }
 .desplegable summary { cursor: pointer; font-weight: 700; padding: 12px 14px; list-style-position: inside; }
 .desplegable[open] summary { border-bottom: 1px solid var(--borde); }
 .desplegable .caja-pref { border: 0; border-radius: 0 0 12px 12px; }
@@ -328,5 +355,6 @@ body.santi .tarjeta { border-top-color: var(--oro); }
 
 @media (prefers-reduced-motion: reduce) {
   .pantalla.activa, .resultado { animation: none; }
+  .copo { animation: none; display: none; }
   .ruleta-svg { transition-duration: .8s; }
 }

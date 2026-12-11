@@ -4,24 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#123d2c">
+  <meta name="theme-color" content="#fff8f8">
   <title>Amigo secreto Familia Ridal 🚌👗🩺🛠️🖥️🐥 2026</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
   <link rel="stylesheet" href="estilos.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
+  <div id="nieve" aria-hidden="true"></div>
   <!-- Esquinas de la pantalla, fuera de la tarjeta. -->
   <!-- Easter egg (nombre interno: Modo Santi). El emoji se reemplazará por una foto del Santi. -->
   <button id="btn-santi" class="btn-redondo esquina esquina-der btn-santi" type="button" aria-pressed="false" aria-label="Sorpresa" hidden><span class="santi-icono" aria-hidden="true">👶</span></button>
   <button id="btn-inicio" class="esquina esquina-izq btn-x" type="button" aria-label="Volver al inicio" title="Volver al inicio" hidden>✕</button>
 
   <main class="tarjeta">
+    <!-- Decoraciones navideñas -->
+    <svg class="luces" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4 Q75 18 150 4 T300 4" style="fill:none;stroke:#355e3b;stroke-width:1.5"/><circle cx="15" cy="9" r="4.5" style="fill:var(--rojo)"/><circle cx="45" cy="12" r="4.5" style="fill:var(--oro)"/><circle cx="75" cy="9" r="4.5" style="fill:var(--verde)"/><circle cx="105" cy="12" r="4.5" style="fill:#4a90e2"/><circle cx="135" cy="9" r="4.5" style="fill:var(--rojo)"/><circle cx="165" cy="12" r="4.5" style="fill:var(--oro)"/><circle cx="195" cy="9" r="4.5" style="fill:var(--verde)"/><circle cx="225" cy="12" r="4.5" style="fill:#4a90e2"/><circle cx="255" cy="9" r="4.5" style="fill:var(--rojo)"/><circle cx="285" cy="12" r="4.5" style="fill:var(--oro)"/></svg>
+    <span class="gorro-tarjeta" aria-hidden="true"><svg viewBox="0 0 64 56"><path d="M8 44 C14 22 26 6 44 6 C52 6 58 14 56 24 C52 20 46 20 42 26 C38 32 34 40 34 44 Z" style="fill:var(--rojo)"/><path d="M44 6 C52 6 58 14 56 24 C54 18 50 14 44 12 Z" style="fill:var(--rojo-osc);opacity:.5"/><rect x="2" y="40" width="40" height="12" rx="6" style="fill:#fff;stroke:#e5e5e5"/><circle cx="56" cy="26" r="7" style="fill:#fff;stroke:#e5e5e5"/></svg></span>
     <button id="btn-atras" class="btn-redondo btn-atras" type="button" aria-label="Volver a la vista anterior" title="Volver" hidden>←</button>
     <p id="aviso-demo" class="aviso-demo" hidden>Modo demo: datos ficticios, no es el sorteo real.</p>
 
     <section id="p-bienvenida" class="pantalla activa" aria-labelledby="titulo">
-      <div id="icono" class="icono" aria-hidden="true">🎁</div>
+      <div class="icono" aria-hidden="true"><span id="icono">🎁</span><span class="gorro-icono"><svg viewBox="0 0 64 56"><path d="M8 44 C14 22 26 6 44 6 C52 6 58 14 56 24 C52 20 46 20 42 26 C38 32 34 40 34 44 Z" style="fill:var(--rojo)"/><path d="M44 6 C52 6 58 14 56 24 C54 18 50 14 44 12 Z" style="fill:var(--rojo-osc);opacity:.5"/><rect x="2" y="40" width="40" height="12" rx="6" style="fill:#fff;stroke:#e5e5e5"/><circle cx="56" cy="26" r="7" style="fill:#fff;stroke:#e5e5e5"/></svg></span></div>
       <h1 id="titulo" tabindex="-1">Amigo secreto
 Familia Ridal
 🚌👗🩺🛠️🖥️🐥
@@ -133,6 +137,7 @@ Familia Ridal
       <button id="btn-repetir" class="enlace" type="button">Repetir sorteo</button>
     </section>
 
+    <svg class="acebo" viewBox="0 0 60 40" aria-hidden="true"><path d="M30 22 C20 6 6 10 2 14 C8 16 8 22 4 26 C12 24 18 28 20 34 C22 26 26 24 30 22Z" style="fill:var(--verde)"/><path d="M30 22 C40 6 54 10 58 14 C52 16 52 22 56 26 C48 24 42 28 40 34 C38 26 34 24 30 22Z" style="fill:var(--verde)"/><circle cx="27" cy="22" r="4.5" style="fill:var(--rojo)"/><circle cx="34" cy="21" r="4.5" style="fill:var(--rojo)"/><circle cx="30.5" cy="27" r="4.5" style="fill:var(--rojo)"/></svg>
   </main>
   <canvas id="confeti" aria-hidden="true"></canvas>
   <noscript><p class="noscript">Esta página necesita JavaScript. Ábrela en Chrome, Safari o Firefox.</p></noscript>

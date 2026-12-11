@@ -1,7 +1,8 @@
 // Ruleta SVG. Es decorativa: siempre se detiene en el nombre que ya estaba sorteado.
 
 const NS = 'http://www.w3.org/2000/svg';
-const COLORES = ['#c0392b', '#1e8449', '#d4a017', '#2471a3', '#a93226', '#117a65', '#ca6f1e', '#6c3483'];
+// Colores del tema (variables CSS de estilos.css): así la ruleta sigue la paleta de la página.
+const COLORES = ['var(--rojo)', 'var(--verde)', 'var(--oro)', 'var(--rojo-osc)', 'var(--verde-osc)'];
 const COLORES_SANTI = ['#5dade2', '#ec7063', '#52be80', '#eb984e', '#a569bd', '#45b39d', '#e59866', '#5499c7'];
 const COLOR_DESTACADO = '#f4c430';
 const RADIO = 100;
@@ -30,17 +31,21 @@ export function dibujarRuleta(svg, nombres, { destacar = null } = {}) {
   svg.style.transform = 'rotate(0deg)';
   const n = nombres.length;
   const paso = 360 / n;
+  // Asigna colores sin repetir el de un vecino (incluido el cierre del círculo: último junto al primero).
+  const colores = nombres.map((nombre) => (nombre === destacar ? COLOR_DESTACADO : paleta[k++ % paleta.length]));
+  if (n > 2 && colores[n - 1] === colores[0]) {
+    colores[n - 1] = paleta.find((c) => c !== colores[0] && c !== colores[n - 2]) ?? colores[n - 1];
+  }
   nombres.forEach((nombre, i) => {
     const desde = i * paso;
     const hasta = desde + paso;
     const [x1, y1] = punto(desde, RADIO);
     const [x2, y2] = punto(hasta, RADIO);
     const esDestacado = nombre === destacar;
-    const color = esDestacado ? COLOR_DESTACADO : paleta[k++ % paleta.length];
     svg.append(crear('path', {
       d: `M0 0 L${x1} ${y1} A${RADIO} ${RADIO} 0 ${paso > 180 ? 1 : 0} 1 ${x2} ${y2} Z`,
-      fill: color,
-      stroke: '#fffaf0',
+      style: `fill:${colores[i]}`, // en style (no en el atributo fill) para que var() funcione en todos los navegadores
+      stroke: '#ffffff',
       'stroke-width': 1.2,
     }));
     // Texto a lo largo del radio, desde cerca del centro hacia el borde.
