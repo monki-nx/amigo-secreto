@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Prueba de estilos · Amigo secreto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+  <style>
+    /* ===== Panel de control (fuera de las vistas) ===== */
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #eef1f4; color: #222; }
+    .panel {
+      position: sticky; top: 0; z-index: 50;
+      background: #fff; border-bottom: 1px solid #dde3ea; box-shadow: 0 2px 10px rgba(0,0,0,.06);
+      padding: 12px 16px; display: grid; gap: 10px;
+    }
+    .panel h1 { margin: 0; font-size: 1.05rem; }
+    .panel .fila { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+    .temas button {
+      font: inherit; padding: 8px 14px; border-radius: 999px; border: 2px solid #ccd5df; background: #fff; cursor: pointer; font-weight: 600;
+    }
+    .temas button[aria-pressed="true"] { border-color: #c8102e; background: #fff0f2; }
+    .colores label { display: inline-flex; align-items: center; gap: 6px; font-size: .9rem; }
+    .colores input[type=color] { width: 34px; height: 28px; border: 1px solid #ccd5df; border-radius: 6px; padding: 0; background: none; }
+    .toggles label { display: inline-flex; align-items: center; gap: 6px; font-size: .9rem; }
+    .acciones button { font: inherit; padding: 8px 14px; border-radius: 10px; border: 0; background: #1f6f43; color: #fff; font-weight: 700; cursor: pointer; }
+    .acciones button.sec { background: #e8edf2; color: #222; }
+    #config { width: 100%; min-height: 60px; font: 12px/1.4 ui-monospace, Consolas, monospace; border: 1px solid #ccd5df; border-radius: 8px; padding: 8px; display: none; }
+    #aviso { font-size: .85rem; color: #1f6f43; font-weight: 600; }
+
+    /* ===== Escenario: cada vista es un "teléfono" ===== */
+    .escenario { position: relative; padding: 22px 16px 40px; overflow: hidden; background: var(--fondo); background-image: var(--fondo-img); min-height: calc(100vh - 140px); }
+    .vistas { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 26px; max-width: 1500px; margin: 0 auto; }
+    .vista { display: grid; gap: 8px; justify-items: center; }
+    .vista > .etiqueta { font-size: .8rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--etiqueta); }
+    .telefono {
+      position: relative; width: 100%; max-width: 360px; min-height: 580px; border-radius: 26px; padding: 92px 14px 18px;
+      background: var(--fondo); background-image: var(--fondo-img); box-shadow: 0 10px 30px rgba(0,0,0,.18), inset 0 0 0 6px #1d1d1f;
+      overflow: hidden;
+    }
+    .pinos { position: absolute; left: 0; right: 0; bottom: 0; height: 120px; pointer-events: none; display: none; z-index: 0; }
+    [data-tema="bosque"] .pinos { display: block; }
+
+    /* Botones de esquina */
+    .esq { position: absolute; top: 16px; z-index: 5; width: 44px; height: 44px; display: grid; place-items: center; }
+    .esq.x { left: 14px; color: var(--x-color); font-size: 1.9rem; text-shadow: 0 1px 2px rgba(0,0,0,.15); }
+    .esq.bebe { right: 14px; border-radius: 50%; background: var(--tarjeta); box-shadow: 0 2px 6px rgba(0,0,0,.15); font-size: 1.6rem; }
+
+    /* ===== Tarjeta (lo que se parece a la página real) ===== */
+    .tarjeta {
+      position: relative; z-index: 2; background: var(--tarjeta); color: var(--texto); border-radius: 18px; padding: 26px 18px 20px; text-align: center;
+      box-shadow: 0 14px 34px rgba(0,0,0,.14); border-top: 6px solid var(--rojo);
+    }
+    [data-tema="baston"] .tarjeta {
+      border-top: 0;
+      background-image: linear-gradient(var(--tarjeta), var(--tarjeta)),
+        repeating-linear-gradient(-45deg, var(--rojo) 0 10px, var(--tarjeta) 10px 20px);
+      background-origin: border-box; background-clip: padding-box, border-box; border: 7px solid transparent;
+    }
+    [data-tema="bosque"] .tarjeta { border-top: 0; outline: 2px solid var(--verde); outline-offset: -8px; }
+    .atras { position: absolute; top: 10px; left: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--suave-fondo); color: var(--texto); font-size: 1.1rem; }
+
+    h2.titulo, h3.titulo { margin: 0 0 10px; line-height: 1.2; }
+    h2.titulo { font-size: 1.55rem; white-space: pre-line; }
+    h3.titulo { font-size: 1.2rem; padding: 0 30px; }
+    [data-fuente="navidad"] h2.titulo, [data-fuente="navidad"] h3.titulo { font-family: "Mountains of Christmas", system-ui, serif; font-size: 1.85rem; color: var(--rojo); }
+    [data-fuente="navidad"] h3.titulo { font-size: 1.45rem; }
+    .bajada { color: var(--suave); margin: 0 0 14px; font-size: .95rem; }
+    .icono { position: relative; display: inline-block; font-size: 3.2rem; line-height: 1; margin: 6px 0 8px; }
+    .gorro { position: absolute; width: 46px; top: -26px; left: 50%; transform: translateX(-30%) rotate(14deg); display: none; }
+    [data-gorro="si"] .gorro { display: block; }
+    .gorro-tarjeta { position: absolute; width: 64px; top: -34px; right: -14px; transform: rotate(24deg); display: none; z-index: 3; }
+    [data-gorro="si"] .gorro-tarjeta { display: block; }
+    .luces { display: none; position: absolute; left: 10px; right: 10px; top: -7px; height: 18px; z-index: 3; }
+    [data-luces="si"] .luces { display: block; }
+    .evento { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; text-align: left; background: var(--caja); border: 1px solid var(--borde); border-radius: 12px; padding: 10px 12px; margin: 0 0 14px; font-size: .92rem; }
+    .evento dt { color: var(--suave); } .evento dd { margin: 0; font-weight: 600; }
+    .btn { display: grid; place-items: center; width: 100%; min-height: 50px; border: 0; border-radius: 14px; background: var(--rojo); color: #fff; font: inherit; font-weight: 700; font-size: 1.05rem; box-shadow: 0 4px 0 var(--rojo-osc); }
+    .btn.verde { background: var(--verde); box-shadow: 0 4px 0 var(--verde-osc); min-height: 44px; font-size: .95rem; }
+    .grilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grilla span { display: grid; place-items: center; min-height: 56px; border-radius: 12px; border: 2px solid var(--borde); background: var(--caja); font-weight: 650; }
+    .grilla span:nth-child(5) { border-color: var(--verde); }
+    .campo { width: 100%; min-height: 50px; border: 2px solid var(--borde); border-radius: 12px; display: grid; place-items: center; color: #9aa3ad; font-size: 1.25rem; background: #fff; margin: 6px 0 6px; }
+    .ayuda { color: var(--suave); font-size: .85rem; margin: 6px 0 14px; }
+    .ruleta { position: relative; width: 230px; margin: 4px auto 12px; }
+    .ruleta.chica { width: 135px; }
+    .ruleta svg { display: block; width: 100%; border-radius: 50%; box-shadow: 0 0 0 5px var(--oro), 0 8px 20px rgba(0,0,0,.2); }
+    .ruleta .puntero { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 24px solid var(--oro); z-index: 2; }
+    .ruleta .centro { position: absolute; inset: 0; margin: auto; width: 54px; height: 54px; border-radius: 50%; background: var(--tarjeta); border: 3px solid var(--oro); display: grid; place-items: center; font-weight: 800; color: var(--rojo); font-size: .8rem; }
+    .ruleta.chica .centro { width: 36px; height: 36px; font-size: .9rem; }
+    .te-toca { margin: 0; color: var(--suave); }
+    .receptor { margin: 2px 0 12px; font-size: 2rem; font-weight: 800; color: var(--rojo); }
+    [data-fuente="navidad"] .receptor { font-family: "Mountains of Christmas", serif; font-size: 2.3rem; }
+    .caja { background: var(--caja); border: 1px solid var(--borde); border-radius: 12px; padding: 10px 12px; text-align: left; margin-bottom: 10px; font-size: .9rem; }
+    .caja b { display: block; margin-bottom: 4px; }
+    .caja i { color: var(--suave); }
+    .columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .frase { margin: 0 0 8px; font-size: .9rem; } .frase b { color: var(--rojo); }
+    .bloque { background: var(--caja); border: 1px solid var(--borde); border-radius: 12px; padding: 10px 12px; text-align: left; margin-bottom: 10px; }
+    .bloque h4 { margin: 0 0 6px; color: var(--verde); }
+    .desp { border: 1px solid var(--borde); border-radius: 10px; padding: 9px 12px; margin: 6px 0; font-weight: 700; font-size: .9rem; background: var(--tarjeta); }
+    .acebo { position: absolute; width: 40px; bottom: 6px; left: 50%; transform: translateX(-50%); opacity: .95; display: none; }
+    [data-acebo="si"] .tarjeta { padding-bottom: 40px; }
+    [data-acebo="si"] .acebo { display: block; }
+
+    /* ===== Nieve ===== */
+    .nieve { position: absolute; inset: 0; pointer-events: none; z-index: 1; display: none; }
+    [data-nieve="si"] .nieve { display: block; }
+    .copo { position: absolute; top: -12px; color: var(--nieve); text-shadow: 0 0 2px rgba(0,0,0,.08); animation: caer linear infinite; user-select: none; }
+    @keyframes caer { to { transform: translateY(var(--h, 700px)) translateX(var(--d, 20px)) rotate(240deg); } }
+    @media (prefers-reduced-motion: reduce) { .copo { animation: none; } }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <h1>🎄 Prueba de estilos: elige un tema, ajusta colores y copia la configuración</h1>
+    <div class="fila temas" id="temas"></div>
+    <div class="fila colores" id="colores"></div>
+    <div class="fila toggles" id="toggles"></div>
+    <div class="fila acciones">
+      <button id="copiar" type="button">Copiar configuración</button>
+      <button id="reset" type="button" class="sec">Volver a los colores del tema</button>
+      <span id="aviso" role="status"></span>
+    </div>
+    <textarea id="config" readonly aria-label="Configuración"></textarea>
+  </div>
+
+  <div class="escenario" id="escenario">
+    <div class="nieve" id="nieve-global"></div>
+    <div class="vistas" id="vistas"></div>
+  </div>
+
+  <!-- Piezas SVG reutilizables -->
+  <template id="svg-gorro">
+    <svg viewBox="0 0 64 56" aria-hidden="true"><path d="M8 44 C14 22 26 6 44 6 C52 6 58 14 56 24 C52 20 46 20 42 26 C38 32 34 40 34 44 Z" fill="var(--rojo)"/><path d="M44 6 C52 6 58 14 56 24 C54 18 50 14 44 12 Z" fill="var(--rojo-osc)" opacity=".5"/><rect x="2" y="40" width="40" height="12" rx="6" fill="#fff" stroke="#e5e5e5"/><circle cx="56" cy="26" r="7" fill="#fff" stroke="#e5e5e5"/></svg>
+  </template>
+  <template id="svg-acebo">
+    <svg viewBox="0 0 60 40" aria-hidden="true"><path d="M30 22 C20 6 6 10 2 14 C8 16 8 22 4 26 C12 24 18 28 20 34 C22 26 26 24 30 22Z" fill="var(--verde)"/><path d="M30 22 C40 6 54 10 58 14 C52 16 52 22 56 26 C48 24 42 28 40 34 C38 26 34 24 30 22Z" fill="var(--verde)"/><circle cx="27" cy="22" r="4.5" fill="var(--rojo)"/><circle cx="34" cy="21" r="4.5" fill="var(--rojo)"/><circle cx="30.5" cy="27" r="4.5" fill="var(--rojo)"/></svg>
+  </template>
+  <template id="svg-pinos">
+    <svg viewBox="0 0 360 120" preserveAspectRatio="none" aria-hidden="true"><g fill="var(--verde)"><polygon points="0,120 30,40 60,120"/><polygon points="40,120 80,20 120,120" opacity=".85"/><polygon points="100,120 135,50 170,120"/><polygon points="150,120 195,15 240,120" opacity=".85"/><polygon points="220,120 255,45 290,120"/><polygon points="270,120 310,25 350,120" opacity=".85"/><polygon points="330,120 360,55 390,120"/></g><rect y="110" width="360" height="10" fill="#fff"/></svg>
+  </template>
+
+  <script>
+    // ---------- Temas ----------
+    const TEMAS = {
+      nieve: {
+        nombre: '❄️ Nieve clásica',
+        colores: { fondo: '#f3f7fb', tarjeta: '#ffffff', texto: '#26313a', rojo: '#c8102e', verde: '#1f6f43', oro: '#d4a017', nieve: '#a9c6df' },
+        opciones: { nieve: 'si', gorro: 'si', luces: 'no', acebo: 'si', fuente: 'normal' },
+        fondoImg: 'radial-gradient(circle at 20% 20%, rgba(169,198,223,.25) 0 2px, transparent 3px), radial-gradient(circle at 70% 60%, rgba(169,198,223,.2) 0 1.5px, transparent 2.5px)',
+        fondoTam: '40px 40px, 30px 30px',
+      },
+      baston: {
+        nombre: '🍬 Bastón de caramelo',
+        colores: { fondo: '#fff8f8', tarjeta: '#ffffff', texto: '#2b2426', rojo: '#d62839', verde: '#2a9d5c', oro: '#f2c14e', nieve: '#e7b8bd' },
+        opciones: { nieve: 'no', gorro: 'si', luces: 'si', acebo: 'no', fuente: 'navidad' },
+        fondoImg: 'repeating-linear-gradient(-45deg, rgba(214,40,57,.05) 0 14px, transparent 14px 28px)',
+        fondoTam: 'auto',
+      },
+      bosque: {
+        nombre: '🌲 Bosque nevado',
+        colores: { fondo: '#ffffff', tarjeta: '#ffffff', texto: '#1f2b24', rojo: '#b3001b', verde: '#14532d', oro: '#c9a227', nieve: '#b7cfc1' },
+        opciones: { nieve: 'si', gorro: 'si', luces: 'no', acebo: 'si', fuente: 'navidad' },
+        fondoImg: 'linear-gradient(180deg, #ffffff 0%, #eef5f0 70%, #dfece3 100%)',
+        fondoTam: 'auto',
+      },
+    };
+    const ETIQUETAS_COLOR = { fondo: 'Fondo', tarjeta: 'Tarjeta', texto: 'Texto', rojo: 'Rojo', verde: 'Verde', oro: 'Dorado', nieve: 'Nieve' };
+    const ETIQUETAS_OPCION = { nieve: 'Nieve', gorro: 'Gorro de Santa', luces: 'Luces', acebo: 'Acebo', fuente: 'Letra navideña' };
+
+    let tema = 'nieve';
+    let colores = {};
+    let opciones = {};
+    const raiz = document.documentElement;
+    const $ = (s) => document.querySelector(s);
+
+    // Mezcla un color hex con negro (oscurecer) o blanco (aclarar).
+    function mezclar(hex, con, t) {
+      const n = (h) => parseInt(h, 16);
+      const [r, g, b] = [n(hex.slice(1, 3)), n(hex.slice(3, 5)), n(hex.slice(5, 7))];
+      const c = con === 'negro' ? 0 : 255;
+      const m = (v) => Math.round(v + (c - v) * t).toString(16).padStart(2, '0');
+      return `#${m(r)}${m(g)}${m(b)}`;
+    }
+
+    function aplicar() {
+      const t = TEMAS[tema];
+      raiz.dataset.tema = tema;
+      for (const [k, v] of Object.entries(colores)) raiz.style.setProperty(`--${k}`, v);
+      raiz.style.setProperty('--rojo-osc', mezclar(colores.rojo, 'negro', .25));
+      raiz.style.setProperty('--verde-osc', mezclar(colores.verde, 'negro', .3));
+      raiz.style.setProperty('--suave', mezclar(colores.texto, 'blanco', .4));
+      raiz.style.setProperty('--borde', mezclar(colores.verde, 'blanco', .82));
+      raiz.style.setProperty('--caja', mezclar(colores.fondo, 'blanco', .5));
+      raiz.style.setProperty('--suave-fondo', mezclar(colores.verde, 'blanco', .9));
+      raiz.style.setProperty('--etiqueta', mezclar(colores.texto, 'blanco', .3));
+      raiz.style.setProperty('--x-color', `${colores.texto}88`);
+      raiz.style.setProperty('--fondo-img', t.fondoImg);
+      $('#escenario').style.backgroundSize = t.fondoTam;
+      for (const [k, v] of Object.entries(opciones)) raiz.dataset[k] = v;
+      for (const b of document.querySelectorAll('#temas button')) b.setAttribute('aria-pressed', String(b.dataset.tema === tema));
+      for (const [k, v] of Object.entries(colores)) { const i = document.getElementById(`c-${k}`); if (i) i.value = v; }
+      for (const [k, v] of Object.entries(opciones)) { const i = document.getElementById(`o-${k}`); if (i) i.checked = (k === 'fuente' ? v === 'navidad' : v === 'si'); }
+    }
+
+    function elegirTema(nuevo) {
+      tema = nuevo;
+      colores = { ...TEMAS[tema].colores };
+      opciones = { ...TEMAS[tema].opciones };
+      aplicar();
+    }
+
+    // ---------- Panel ----------
+    for (const [id, t] of Object.entries(TEMAS)) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.dataset.tema = id; b.textContent = t.nombre;
+      b.addEventListener('click', () => elegirTema(id));
+      $('#temas').append(b);
+    }
+    for (const [k, etiqueta] of Object.entries(ETIQUETAS_COLOR)) {
+      const l = document.createElement('label');
+      const i = document.createElement('input');
+      i.type = 'color'; i.id = `c-${k}`;
+      i.addEventListener('input', () => { colores[k] = i.value; aplicar(); });
+      l.append(i, etiqueta);
+      $('#colores').append(l);
+    }
+    for (const [k, etiqueta] of Object.entries(ETIQUETAS_OPCION)) {
+      const l = document.createElement('label');
+      const i = document.createElement('input');
+      i.type = 'checkbox'; i.id = `o-${k}`;
+      i.addEventListener('change', () => { opciones[k] = k === 'fuente' ? (i.checked ? 'navidad' : 'normal') : (i.checked ? 'si' : 'no'); aplicar(); });
+      l.append(i, etiqueta);
+      $('#toggles').append(l);
+    }
+    $('#reset').addEventListener('click', () => elegirTema(tema));
+    $('#copiar').addEventListener('click', async () => {
+      const texto = JSON.stringify({ tema, colores, opciones });
+      const area = $('#config');
+      area.style.display = 'block';
+      area.value = texto;
+      area.select();
+      try { await navigator.clipboard.writeText(texto); $('#aviso').textContent = '¡Copiado! Pégamelo en el chat.'; }
+      catch { $('#aviso').textContent = 'Selecciona el texto de abajo y cópialo.'; }
+    });
+
+    // ---------- Vistas de ejemplo ----------
+    const gorro = () => $('#svg-gorro').innerHTML;
+    const acebo = () => $('#svg-acebo').innerHTML;
+
+    function ruleta(nombres, chica = false, centro = 'Girar') {
+      const n = nombres.length, paso = 360 / n, r = 100;
+      const pt = (a) => [r * Math.sin(a * Math.PI / 180), -r * Math.cos(a * Math.PI / 180)];
+      const fills = ['var(--rojo)', 'var(--verde)', 'var(--oro)', 'var(--rojo-osc)', 'var(--verde-osc)'];
+      let s = '';
+      nombres.forEach((nom, i) => {
+        const [x1, y1] = pt(i * paso), [x2, y2] = pt((i + 1) * paso);
+        s += `<path d="M0 0 L${x1} ${y1} A${r} ${r} 0 0 1 ${x2} ${y2} Z" style="fill:${fills[i % fills.length]}" stroke="#fff" stroke-width="1.5"/>`;
+        const fs = Math.max(8, Math.min(13, 70 / nom.length));
+        s += `<text x="62" y="0" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="700" fill="#fff" transform="rotate(${i * paso + paso / 2 - 90})">${nom}</text>`;
+      });
+      return `<div class="ruleta${chica ? ' chica' : ''}"><div class="puntero"></div><svg viewBox="-104 -104 208 208">${s}</svg><div class="centro">${centro}</div></div>`;
+    }
+
+    const marco = (contenido, { atras = true, x = true } = {}) => `
+      <div class="telefono">
+        <div class="pinos">${$('#svg-pinos').innerHTML}</div>
+        ${x ? '<div class="esq x">✕</div>' : ''}<div class="esq bebe">👶</div>
+        <div class="tarjeta">
+          <svg class="luces" viewBox="0 0 300 18" preserveAspectRatio="none"><path d="M0 4 Q75 18 150 4 T300 4" stroke="#355e3b" stroke-width="1.5" fill="none"/>${[20,50,80,110,140,170,200,230,260,290].map((x,i)=>`<circle cx="${x}" cy="${9 + (i%2?3:0)}" r="4.5" fill="${['var(--rojo)','var(--oro)','var(--verde)','#4a90e2'][i%4]}"/>`).join('')}</svg>
+          <div class="gorro-tarjeta">${gorro()}</div>
+          ${atras ? '<div class="atras">←</div>' : ''}
+          ${contenido}
+          <div class="acebo">${acebo()}</div>
+        </div>
+      </div>`;
+
+    const VISTAS = [
+      ['Bienvenida', marco(`
+        <div class="icono">🎁<span class="gorro">${gorro()}</span></div>
+        <h2 class="titulo">Amigo secreto\nFamilia Ridal\n🚌👗🩺🛠️🖥️🐥\n2026</h2>
+        <p class="bajada">¡Bienvenido al sorteo de este año! En un minuto vas a saber a quién te toca regalarle.</p>
+        <dl class="evento"><dt>Monto</dt><dd>$20.000 aprox.</dd><dt>Fecha</dt><dd>Por definir</dd><dt>Lugar</dt><dd>Por definir</dd></dl>
+        <span class="btn">Empezar</span>`, { atras: false, x: false })],
+      ['¿Quién eres?', marco(`
+        <h3 class="titulo">¿Quién eres?</h3>
+        <div class="grilla">${['Mamá','Papá','Nico','Andrés','Maca','Nacho','Gabo','Franci','Javi'].map(n=>`<span>${n}</span>`).join('')}</div>`)],
+      ['RUT', marco(`
+        <h3 class="titulo">Hola, Maca</h3>
+        <p style="text-align:left;font-weight:600;margin:0">Escribe tu RUT, sin puntos ni guión</p>
+        <div class="campo">123456789</div>
+        <p class="ayuda">🔒 Tu RUT solo sirve para confirmar que eres tú. Por favor, no escribas el RUT de otra persona.</p>
+        <span class="btn">Comprobar</span>`)],
+      ['Ruleta y resultado', marco(`
+        ${ruleta(['Papá','Nico','Andrés','Nacho','Gabo','Franci','Javi','Mamá'], false, '🎁')}
+        <p class="te-toca">¡Listo! Te toca regalarle a</p>
+        <p class="receptor">Nico</p>
+        <div class="caja"><b>Pistas de Nico</b><i>Libros de misterio y café de grano.</i></div>
+        <span class="btn">Espera, ¡hay más!</span>`)],
+      ['Perritos', marco(`
+        <h3 class="titulo">La Marti dice: ¡los perritos también participan! 🐩🐾</h3>
+        <div class="columnas">
+          <div>${ruleta(['Gastón','Fermín','Mati','Sofi','Vicky'], true, '🐾')}<p class="frase"><b>Chokita</b> le regala a <b>Mati</b></p><div class="caja"><b>Pistas de Mati</b><i>Pelotas que suenan.</i></div></div>
+          <div>${ruleta(['Gastón','Fermín','Mati','Sofi','Vicky'], true, '🐾')}<p class="frase"><b>Bruna</b> le regala a <b>Vicky</b></p><div class="caja"><b>Pistas de Vicky</b><i>Snacks de pollo.</i></div></div>
+        </div>`)],
+      ['Resumen', marco(`
+        <h3 class="titulo">Tu sorteo, Andrés</h3>
+        <div class="bloque"><h4>🎁 Tu amigo secreto</h4><p class="frase"><b>Tú</b> le regalas a <b>Maca</b></p><div class="caja"><b>Pistas de Maca</b><i>Plantas y velas.</i></div></div>
+        <div class="bloque"><h4>🐶 Tus perritos</h4><p class="frase"><b>Chokita</b> le regala a <b>Mati</b></p><p class="frase"><b>Bruna</b> le regala a <b>Vicky</b></p></div>
+        <div class="bloque"><h4>Tus pistas y las de tus perritos</h4><div class="desp">▸ ✏️ Tus pistas</div><div class="desp">▸ 🐶 Pistas de Chokita</div></div>
+        <span class="btn">Terminar</span>`)],
+    ];
+    $('#vistas').innerHTML = VISTAS.map(([n, html]) => `<section class="vista"><span class="etiqueta">${n}</span>${html}</section>`).join('');
+
+    // ---------- Nieve (una capa por teléfono + una general) ----------
+    function nevar(capa, cuantos, alto) {
+      capa.innerHTML = '';
+      for (let i = 0; i < cuantos; i++) {
+        const c = document.createElement('span');
+        c.className = 'copo';
+        c.textContent = Math.random() < .5 ? '❄' : '•';
+        c.style.left = `${Math.random() * 100}%`;
+        c.style.fontSize = `${6 + Math.random() * 12}px`;
+        c.style.animationDuration = `${6 + Math.random() * 8}s`;
+        c.style.animationDelay = `${-Math.random() * 12}s`;
+        c.style.opacity = String(.5 + Math.random() * .5);
+        c.style.setProperty('--h', `${alto}px`);
+        c.style.setProperty('--d', `${-30 + Math.random() * 60}px`);
+        capa.append(c);
+      }
+    }
+    for (const tel of document.querySelectorAll('.telefono')) {
+      const capa = document.createElement('div');
+      capa.className = 'nieve';
+      tel.prepend(capa);
+      nevar(capa, 26, 620);
+    }
+    nevar($('#nieve-global'), 60, 1400);
+
+    elegirTema('nieve');
+  </script>
+</body>
+</html>
