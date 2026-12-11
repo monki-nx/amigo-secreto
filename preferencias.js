@@ -24,6 +24,19 @@ export function crearPreferencias(url) {
       const respuesta = await fetch(`${url}?nombre=${encodeURIComponent(nombre)}`, { cache: 'no-store' });
       return (await pedir(respuesta)).texto ?? '';
     },
+    async leerMascota(mascota) {
+      const respuesta = await fetch(`${url}?mascota=${encodeURIComponent(mascota)}`, { cache: 'no-store' });
+      return (await pedir(respuesta)).texto ?? '';
+    },
+    /** Pistas de una mascota: las escribe uno de sus dueños (autor) con su propio token. */
+    async guardarMascota(mascota, autor, token, texto) {
+      const respuesta = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ mascota, autor, token, texto: texto.slice(0, MAX_PREFERENCIA) }),
+      });
+      await pedir(respuesta);
+    },
     async guardar(nombre, token, texto) {
       // Cuerpo como texto plano: así el navegador no hace preflight CORS (Apps Script no lo soporta).
       const respuesta = await fetch(url, {

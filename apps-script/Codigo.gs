@@ -4,11 +4,14 @@
  * Va pegado en el editor de Apps Script de una Google Sheet (Extensiones > Apps Script) y se publica como
  * aplicación web. Guarda una fila por persona en la hoja "Preferencias": nombre | texto | actualizado.
  *
- * - GET  ?nombre=Maca                     -> { ok, texto }
- * - POST {"nombre","token","texto"}       -> { ok }   (texto plano con JSON)
+ * - GET  ?nombre=Maca                              -> { ok, texto }   (pistas de una persona)
+ * - GET  ?mascota=Vicky                            -> { ok, texto }   (pistas de una mascota)
+ * - POST {"nombre","token","texto"}                -> { ok }          (texto plano con JSON)
+ * - POST {"mascota","autor","token","texto"}       -> { ok }          (autor = uno de los dueños)
  *
- * Para escribir, SHA-256(token) debe calzar con el prefHash de esa persona en datos.json (publicado en GitHub
- * Pages). El token solo se obtiene con el RUT de la persona. El servicio no conoce el sorteo.
+ * Para escribir, SHA-256(token) debe calzar con el prefHash de la persona (o del dueño que escribe) en datos.json
+ * (publicado en GitHub Pages). El token solo se obtiene con el RUT. El servicio no conoce los sorteos.
+ * Las pistas de mascotas se guardan con la clave "mascota:<nombre>".
  */
 
 const DATOS_URL = 'https://monki-nx.github.io/amigo-secreto/datos.json';
@@ -17,9 +20,18 @@ const MAX_TEXTO = 500;
 
 function doGet(e) {
   try {
-    const nombre = String((e && e.parameter && e.parameter.nombre) || '').normalize('NFC');
-    if (!buscarParticipante_(nombre)) return responder_({ ok: false, error: 'Nombre desconocido.' });
-    const fila = buscarFila_(nombre);
+    const parametros = (e && e.parameter) || {};
+    let clave;
+    if (parametros.mascota) {
+      const mascota = String(parametros.mascota).normalize('NFC');
+      if (!buscarMascota_(mascota)) return responder_({ ok: false, error: 'Mascota desconocida.' });
+      clave = 'mascota:' + mascota;
+    } else {
+      const nombre = String(parametros.nombre || '').normalize('NFC');
+      if (!buscarParticipante_(nombre)) return responder_({ ok: false, error: 'Nombre desconocido.' });
+      clave = nombre;
+    }
+    const fila = buscarFila_(clave);
     return responder_({ ok: true, texto: fila ? String(fila.valores[1]) : '' });
   } catch (error) {
     return responder_({ ok: false, error: 'Error del servicio.' });
@@ -30,20 +42,34 @@ function doPost(e) {
   const candado = LockService.getScriptLock();
   try {
     const cuerpo = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-    const nombre = String(cuerpo.nombre || '').normalize('NFC');
     const token = String(cuerpo.token || '');
     const texto = String(cuerpo.texto || '').slice(0, MAX_TEXTO);
 
-    const participante = buscarParticipante_(nombre);
-    if (!participante) return responder_({ ok: false, error: 'Nombre desconocido.' });
-    if (!/^[0-9a-f]{64}$/.test(token) || sha256Hex_(token) !== participante.prefHash) {
+    let clave;
+    let quienEscribe;
+    if (cuerpo.mascota) {
+      const mascota = buscarMascota_(String(cuerpo.mascota).normalize('NFC'));
+      if (!mascota) return responder_({ ok: false, error: 'Mascota desconocida.' });
+      const autor = String(cuerpo.autor || '').normalize('NFC');
+      if ((mascota.duenos || []).map(function (d) { return String(d).normalize('NFC'); }).indexOf(autor) < 0) {
+        return responder_({ ok: false, error: 'No autorizado.' });
+      }
+      quienEscribe = buscarParticipante_(autor);
+      clave = 'mascota:' + String(mascota.nombre).normalize('NFC');
+    } else {
+      const nombre = String(cuerpo.nombre || '').normalize('NFC');
+      quienEscribe = buscarParticipante_(nombre);
+      if (!quienEscribe) return responder_({ ok: false, error: 'Nombre desconocido.' });
+      clave = nombre;
+    }
+    if (!quienEscribe || !/^[0-9a-f]{64}$/.test(token) || sha256Hex_(token) !== quienEscribe.prefHash) {
       return responder_({ ok: false, error: 'No autorizado.' });
     }
 
     candado.waitLock(10000);
     const hoja = hoja_();
-    const fila = buscarFila_(nombre);
-    const valores = [[nombre, texto, new Date()]];
+    const fila = buscarFila_(clave);
+    const valores = [[clave, texto, new Date()]];
     if (fila) hoja.getRange(fila.numero, 1, 1, 3).setValues(valores);
     else hoja.appendRow(valores[0]);
     return responder_({ ok: true });
@@ -76,20 +102,34 @@ function buscarFila_(nombre) {
   return null;
 }
 
-/** Participantes de datos.json, con caché de 10 minutos. */
-function participantes_() {
+/** datos.json, con caché de 10 minutos. `fresco` lo vuelve a leer (por ejemplo, si apareció una mascota nueva). */
+function datos_(fresco) {
   const cache = CacheService.getScriptCache();
-  let texto = cache.get('datos');
+  let texto = fresco ? null : cache.get('datos');
   if (!texto) {
-    texto = UrlFetchApp.fetch(DATOS_URL, { muteHttpExceptions: false }).getContentText();
+    texto = UrlFetchApp.fetch(DATOS_URL + '?t=' + Date.now(), { muteHttpExceptions: false }).getContentText();
     cache.put('datos', texto, 600);
   }
-  return JSON.parse(texto).participantes || [];
+  return JSON.parse(texto);
+}
+
+function participantes_() {
+  return datos_(false).participantes || [];
+}
+
+/** Busca en datos.json; si no encuentra, lo relee sin caché una vez (por si se acaba de publicar). */
+function buscarEn_(lista, nombre) {
+  if (!nombre) return null;
+  const igual = function (x) { return String(x.nombre).normalize('NFC') === nombre; };
+  return (datos_(false)[lista] || []).find(igual) || (datos_(true)[lista] || []).find(igual) || null;
 }
 
 function buscarParticipante_(nombre) {
-  if (!nombre) return null;
-  return participantes_().find(function (p) { return String(p.nombre).normalize('NFC') === nombre; }) || null;
+  return buscarEn_('participantes', nombre);
+}
+
+function buscarMascota_(nombre) {
+  return buscarEn_('mascotas', nombre);
 }
 
 function sha256Hex_(texto) {

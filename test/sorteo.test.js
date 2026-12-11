@@ -103,10 +103,13 @@ test('generar rechaza RUT inválido o repetido', async () => {
 });
 
 test('lee los argumentos de la línea de comandos', () => {
-  assert.deepEqual(leerArgumentos([]), { entrada: 'sorteo.local.json', salida: 'datos.json' });
-  assert.deepEqual(leerArgumentos(['x.json']), { entrada: 'x.json', salida: 'datos.json' });
-  assert.deepEqual(leerArgumentos(['--salida', 'y.json', 'x.json']), { entrada: 'x.json', salida: 'y.json' });
-  assert.deepEqual(leerArgumentos(['x.json', '--salida', 'y.json']), { entrada: 'x.json', salida: 'y.json' });
+  const sin = (o) => ({ entrada: o.entrada, salida: o.salida });
+  assert.deepEqual(sin(leerArgumentos([])), { entrada: 'sorteo.local.json', salida: 'datos.json' });
+  assert.deepEqual(sin(leerArgumentos(['x.json'])), { entrada: 'x.json', salida: 'datos.json' });
+  assert.deepEqual(sin(leerArgumentos(['--salida', 'y.json', 'x.json'])), { entrada: 'x.json', salida: 'y.json' });
+  assert.deepEqual(sin(leerArgumentos(['x.json', '--salida', 'y.json'])), { entrada: 'x.json', salida: 'y.json' });
+  assert.deepEqual(leerArgumentos(['--conservar', 'viejo.json', 'x.json']),
+    { entrada: 'x.json', salida: 'datos.json', conservar: 'viejo.json' });
 });
 
 test('generar mantiene el orden, publica apodos Santi y un prefHash que solo calza con el RUT', async () => {
@@ -133,4 +136,61 @@ test('las reglas calzan aunque el acento venga en otra forma Unicode', async () 
     const para = JSON.parse(await descifrar('11111111-1', 'Mam\u00e1', mama, 10)).para;
     assert.notEqual(para, 'Pap\u00e1');
   }
+});
+
+async function abrirTodos(config, datos, iteraciones) {
+  const out = new Map();
+  for (const p of config.participantes) {
+    const sobre = datos.participantes.find((s) => s.nombre === p.nombre);
+    out.set(p.nombre, JSON.parse(await descifrar(p.rut, p.nombre, sobre, iteraciones)));
+  }
+  return out;
+}
+
+test('sorteo de mascotas: sin regalos dentro del hogar y ambos dueños ven lo mismo', async () => {
+  const config = JSON.parse(await readFile(new URL('../sorteo.ejemplo.json', import.meta.url), 'utf8'));
+  for (let vuelta = 0; vuelta < 5; vuelta++) {
+    const datos = await generar(config, { iteraciones: 10 });
+    assert.deepEqual(datos.mascotas.map((m) => m.nombre), ['Toby', 'Luna', 'Rocky', 'Nala', 'Max']);
+    assert.deepEqual(datos.mascotas[0].duenos, ['Ana', 'Bruno']);
+    const abiertos = await abrirTodos(config, datos, 10);
+    assert.deepEqual(abiertos.get('Ana').mascotas, abiertos.get('Bruno').mascotas);
+    assert.equal(abiertos.get('Gabriela').mascotas, undefined, 'quien no tiene mascotas no recibe sorteo de mascotas');
+    const hogar = { Toby: 1, Luna: 1, Rocky: 2, Nala: 2, Max: 3 };
+    const todas = [...abiertos.values()].flatMap((c) => c.mascotas ?? []);
+    const unicas = new Map(todas.map((m) => [m.nombre, m.para]));
+    assert.equal(unicas.size, 5);
+    assert.equal(new Set(unicas.values()).size, 5, 'cada mascota recibe una vez');
+    for (const [de, para] of unicas) {
+      assert.notEqual(de, para);
+      assert.notEqual(hogar[de], hogar[para], `${de} no puede regalarle a ${para} (mismo hogar)`);
+    }
+  }
+});
+
+test('--conservar mantiene el amigo secreto y las claves de preferencias', async () => {
+  const config = JSON.parse(await readFile(new URL('../sorteo.ejemplo.json', import.meta.url), 'utf8'));
+  const sinMascotas = { ...config, mascotas: undefined };
+  const anterior = await generar(sinMascotas, { iteraciones: 10 });
+  const antes = await abrirTodos(config, anterior, 10);
+  for (let vuelta = 0; vuelta < 3; vuelta++) {
+    const nuevo = await generar(config, { iteraciones: 10, anterior });
+    const despues = await abrirTodos(config, nuevo, 10);
+    for (const p of config.participantes) {
+      assert.equal(despues.get(p.nombre).para, antes.get(p.nombre).para);
+      const a = anterior.participantes.find((s) => s.nombre === p.nombre);
+      const b = nuevo.participantes.find((s) => s.nombre === p.nombre);
+      assert.equal(b.prefHash, a.prefHash);
+      assert.equal(b.prefSal, a.prefSal);
+    }
+    assert.ok(despues.get('Ana').mascotas, 'se agregó el sorteo de mascotas');
+  }
+});
+
+test('--conservar falla si un RUT no abre su sobre anterior', async () => {
+  const config = JSON.parse(await readFile(new URL('../sorteo.ejemplo.json', import.meta.url), 'utf8'));
+  const anterior = await generar(config, { iteraciones: 10 });
+  const otro = structuredClone(config);
+  otro.participantes[0].rut = '10000013-K';
+  await assert.rejects(generar(otro, { iteraciones: 10, anterior }), /no abre su sobre anterior/);
 });

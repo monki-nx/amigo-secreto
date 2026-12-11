@@ -78,7 +78,7 @@
       <h2 id="t-ruleta" tabindex="-1">¡Gira la ruleta, <span class="nombre-actual"></span>!</h2>
       <div class="ruleta-caja">
         <div class="puntero" aria-hidden="true"></div>
-        <svg id="ruleta" viewBox="-104 -104 208 208" role="img" aria-label="Ruleta con los nombres de la familia"></svg>
+        <svg id="ruleta" class="ruleta-svg" viewBox="-104 -104 208 208" role="img" aria-label="Ruleta con los nombres de la familia"></svg>
         <button id="btn-girar" class="centro" type="button">Girar</button>
       </div>
       <div id="resultado" class="resultado" aria-live="polite" hidden>
@@ -105,13 +105,29 @@
             </form>
           </div>
 
-          <button id="btn-terminar" class="btn" type="button">Terminar</button>
+          <button id="btn-seguir" class="btn" type="button">Ver resumen final</button>
         </div>
 
         <div id="res-santi" hidden>
           <button id="btn-oficial" class="btn" type="button">Ver mi amigo secreto de verdad</button>
         </div>
       </div>
+    </section>
+
+    <section id="p-mascotas" class="pantalla" aria-labelledby="t-mascotas">
+      <h2 id="t-mascotas" tabindex="-1">
+        <span id="t-mascotas-1">La Marti dice: ¡los perritos también participan! 🐾</span>
+        <span id="t-mascotas-2" class="subtitulo"></span>
+      </h2>
+      <div id="columnas-mascotas" class="columnas"></div>
+      <button id="btn-resumen" class="btn" type="button" hidden>Ver resumen final</button>
+    </section>
+
+    <section id="p-resumen" class="pantalla" aria-labelledby="t-resumen">
+      <h2 id="t-resumen" tabindex="-1">Tu sorteo, <span class="nombre-actual"></span></h2>
+      <div id="contenido-resumen" class="resumen"></div>
+      <button id="btn-terminar" class="btn" type="button">Terminar</button>
+      <button id="btn-repetir" class="enlace" type="button">Repetir sorteo</button>
     </section>
 
   </main>

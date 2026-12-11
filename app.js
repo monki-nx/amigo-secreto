@@ -1,6 +1,7 @@
 import { normalizarRut, rutValido } from './lib/rut.js';
 import { descifrar, derivarToken } from './lib/cripto.js';
 import { crearPreferencias, MAX_PREFERENCIA } from './preferencias.js';
+import { crearLector, crearEditor } from './pistas.js';
 import { dibujarRuleta, girar } from './ruleta.js';
 import { lanzarConfeti } from './confeti.js';
 
@@ -9,34 +10,72 @@ const $ = (selector) => document.querySelector(selector);
 // ?demo carga datos ficticios (datos.ejemplo.json) para probar sin tocar el sorteo real.
 const DEMO = new URLSearchParams(location.search).has('demo');
 const BAJADA = '¡Bienvenido al sorteo de este año! En un minuto vas a saber a quién te toca regalarle.';
+const CLAVE_SESION = 'amigo-secreto-sesion';
+const CLAVE_HECHO = 'amigo-secreto-hecho:'; // + nombre: ya completó el sorteo en este dispositivo
 
 let datos = null;
-let actual = null; // nombre oficial de quien usa la página
-let receptor = null; // a quién le regala (solo en memoria; no se guarda en el navegador)
-let modoSanti = false; // easter egg: no es parte del sorteo oficial
-let girando = false;
-let etiquetasRuleta = [];
 let preferencias = crearPreferencias('');
-let tokenPref = null; // permite publicar mis preferencias (solo en memoria)
+let pantallaActual = 'bienvenida';
+let modoSanti = false; // easter egg: no es parte del sorteo oficial
+let girosActivos = 0; // ruletas girando en este momento
+
+// Sesión (se abre con el RUT; nunca se guarda el RUT).
+let actual = null; // nombre oficial de quien usa la página
+let receptor = null; // a quién le regala
+let tokenPref = null; // permite publicar pistas (propias y de sus mascotas)
+let girado = false; // ya giró la ruleta del amigo secreto
+let misMascotas = []; // [{ nombre, para }] mascotas de su hogar y a quién le regalan
+let girosMascotas = []; // [bool] cuáles ruletas de mascotas ya giraron
+
+let etiquetasRuleta = [];
 let objetivoRuleta = null;
 
 const bebe = () => datos?.modoSanti?.bebe ?? 'Santi';
 const participante = (nombre) => datos.participantes.find((p) => p.nombre === nombre);
 /** Nombre que se ve en pantalla: el apodo oficial o, en Modo Santi, como lo llama el Santi. */
 const visible = (nombre) => (modoSanti ? participante(nombre)?.santi ?? nombre : nombre);
+const conPistas = () => preferencias.activo && Boolean(tokenPref);
+const girando = () => girosActivos > 0;
 
-// Vista anterior de cada pantalla, para el botón ←.
-const ANTERIOR = { tutorial: 'bienvenida', nombres: 'tutorial', rut: 'nombres', ruleta: 'rut' };
-// Volver a estas pantallas cierra la sesión (quién eres, tu resultado y el permiso para publicar sugerencias).
-// El RUT se escribe una sola vez por sesión; volver hasta la pantalla del RUT (o antes) la cierra.
+// ---------- Navegación ----------
+
+/** Vista anterior de cada pantalla, para el botón ←. */
+function anterior(pantalla) {
+  switch (pantalla) {
+    case 'tutorial': return 'bienvenida';
+    case 'nombres': return 'tutorial';
+    case 'rut': return 'nombres';
+    case 'ruleta': return 'rut';
+    case 'mascotas': return 'ruleta';
+    case 'resumen': return misMascotas.length ? 'mascotas' : 'ruleta';
+    default: return null;
+  }
+}
+// Volver hasta la pantalla del RUT (o antes) cierra la sesión.
 const SIN_SESION = new Set(['bienvenida', 'tutorial', 'nombres', 'rut']);
-const CLAVE_SESION = 'amigo-secreto-sesion';
-let girado = false; // si ya se giró la ruleta oficial en esta sesión
 
-/** Guarda la sesión en la pestaña (sessionStorage) para sobrevivir recargas. No guarda el RUT. */
+function ir(pantalla) {
+  pantallaActual = pantalla;
+  $('#btn-inicio').hidden = pantalla === 'bienvenida';
+  $('#btn-atras').hidden = !anterior(pantalla);
+  $('.tarjeta').classList.toggle('ancha', pantalla === 'mascotas');
+  for (const p of document.querySelectorAll('.pantalla')) p.classList.toggle('activa', p.id === `p-${pantalla}`);
+  scrollTo({ top: 0 });
+  document.querySelector(`#p-${pantalla} [tabindex="-1"]`)?.focus({ preventScroll: true });
+  if (actual && receptor) guardarSesion();
+}
+
+function bloquear(si) {
+  for (const id of ['#btn-santi', '#btn-inicio', '#btn-atras']) $(id).disabled = si;
+}
+
+// ---------- Sesión ----------
+
 function guardarSesion() {
   try {
-    sessionStorage.setItem(CLAVE_SESION, JSON.stringify({ actual, receptor, token: tokenPref, girado }));
+    sessionStorage.setItem(CLAVE_SESION, JSON.stringify({
+      actual, receptor, token: tokenPref, girado, misMascotas, girosMascotas, pantalla: pantallaActual,
+    }));
   } catch { /* navegación privada sin almacenamiento: la sesión vive solo en memoria */ }
 }
 
@@ -47,16 +86,52 @@ function leerSesion() {
   } catch { /* nada guardado o ilegible */ }
   return null;
 }
-let pantallaActual = 'bienvenida';
 
-function ir(pantalla) {
-  pantallaActual = pantalla;
-  $('#btn-inicio').hidden = pantalla === 'bienvenida';
-  $('#btn-atras').hidden = !ANTERIOR[pantalla];
-  for (const p of document.querySelectorAll('.pantalla')) p.classList.toggle('activa', p.id === `p-${pantalla}`);
-  scrollTo({ top: 0 });
-  document.querySelector(`#p-${pantalla} [tabindex="-1"]`)?.focus({ preventScroll: true });
+function marcarHecho() {
+  try { localStorage.setItem(CLAVE_HECHO + actual, '1'); } catch { /* sin almacenamiento */ }
 }
+
+function yaHecho(nombre) {
+  try { return localStorage.getItem(CLAVE_HECHO + nombre) === '1'; } catch { return false; }
+}
+
+/** Cierra la sesión. Con `conservarNombre` recuerda quién eres (al volver a la pantalla del RUT). */
+function cerrarSesion({ conservarNombre = false } = {}) {
+  if (!conservarNombre) actual = null;
+  receptor = null;
+  tokenPref = null;
+  girado = false;
+  misMascotas = [];
+  girosMascotas = [];
+  try { sessionStorage.removeItem(CLAVE_SESION); } catch { /* sin almacenamiento */ }
+  $('#rut').value = '';
+  $('#rut-error').textContent = '';
+  $('#receptor').textContent = '';
+  $('#pref-mia').value = '';
+  $('#pref-estado').textContent = '';
+  $('#prefs').hidden = true;
+  $('#resultado').hidden = true;
+  $('#columnas-mascotas').replaceChildren();
+  $('#contenido-resumen').replaceChildren();
+  pintarNombreActual();
+}
+
+function volver() {
+  const destino = anterior(pantallaActual);
+  if (girando() || !destino) return;
+  if (SIN_SESION.has(destino)) cerrarSesion({ conservarNombre: destino === 'rut' });
+  if (destino === 'ruleta') mostrarRuletaFinal();
+  if (destino === 'mascotas') prepararMascotas();
+  ir(destino);
+}
+
+function terminar() {
+  if (girando()) return;
+  cerrarSesion();
+  ir('bienvenida');
+}
+
+// ---------- Utilidades de pantalla ----------
 
 function mostrarEvento(dl, evento) {
   const filas = [['Monto', evento.monto], ['Fecha', evento.fecha], ['Lugar', evento.lugar]].filter(([, v]) => v);
@@ -96,6 +171,22 @@ function pintarNombreActual() {
   for (const el of document.querySelectorAll('.nombre-actual')) el.textContent = actual ? visible(actual) : '';
 }
 
+function frase(de, para, verbo = 'le regala a') {
+  const p = document.createElement('p');
+  p.className = 'frase';
+  const a = document.createElement('strong');
+  const b = document.createElement('strong');
+  a.textContent = de;
+  b.textContent = para;
+  p.append(a, ` ${verbo} `, b);
+  return p;
+}
+
+const listaNombres = (nombres) =>
+  (nombres.length > 1 ? `${nombres.slice(0, -1).join(', ')} y ${nombres.at(-1)}` : nombres[0] ?? '');
+
+// ---------- Modo Santi (easter egg) ----------
+
 function aplicarModo() {
   document.body.classList.toggle('santi', modoSanti);
   $('#btn-santi').setAttribute('aria-pressed', String(modoSanti));
@@ -110,14 +201,26 @@ function aplicarModo() {
     : BAJADA;
   pintarNombres();
   pintarNombreActual();
-  if ($('#p-ruleta').classList.contains('activa') && receptor) prepararRuleta();
+  if (pantallaActual === 'ruleta' && receptor) {
+    if (!modoSanti && girado) mostrarRuletaFinal();
+    else prepararRuleta();
+  }
+  if (pantallaActual === 'resumen') pintarResumen();
 }
 
 function alternarModoSanti() {
-  if (girando) return;
+  if (girando()) return;
   modoSanti = !modoSanti;
   aplicarModo();
 }
+
+function verOficial() {
+  modoSanti = false;
+  aplicarModo();
+  $('#t-ruleta').focus({ preventScroll: true });
+}
+
+// ---------- Nombre y RUT ----------
 
 function elegir(nombre) {
   actual = nombre;
@@ -154,17 +257,30 @@ async function comprobarRut(evento) {
       error.textContent = `Ese RUT no corresponde a ${visible(actual)}.`;
       return;
     }
-    receptor = JSON.parse(texto).para;
+    const contenido = JSON.parse(texto);
+    receptor = contenido.para;
+    misMascotas = contenido.mascotas ?? [];
     tokenPref = token;
-    girado = false;
-    guardarSesion();
-    prepararRuleta();
-    ir('ruleta');
+    $('#rut').value = '';
+    if (yaHecho(actual)) {
+      // Ya hizo el sorteo en este dispositivo: directo al resumen (con botón para repetir).
+      girado = true;
+      girosMascotas = misMascotas.map(() => true);
+      ir('resumen');
+      pintarResumen();
+    } else {
+      girado = false;
+      girosMascotas = misMascotas.map(() => false);
+      prepararRuleta();
+      ir('ruleta');
+    }
   } finally {
     boton.disabled = false;
     boton.textContent = 'Comprobar';
   }
 }
+
+// ---------- Ruleta del amigo secreto ----------
 
 function prepararRuleta() {
   const otros = datos.participantes.filter((p) => p.nombre !== actual);
@@ -183,34 +299,38 @@ function prepararRuleta() {
   $('#t-ruleta').hidden = false;
 }
 
+/** La ruleta oficial ya girada, con el resultado a la vista (al volver o restaurar). */
+function mostrarRuletaFinal() {
+  prepararRuleta();
+  if (modoSanti) return; // en Modo Santi queda la ruleta de broma, lista para girar
+  girar($('#ruleta'), etiquetasRuleta.indexOf(objetivoRuleta), etiquetasRuleta.length, { instantaneo: true });
+  mostrarResultado({ celebrar: false });
+}
+
 async function girarRuleta() {
   const boton = $('#btn-girar');
-  girando = true;
+  girosActivos++;
+  bloquear(true);
   boton.disabled = true;
-  $('#btn-santi').disabled = true;
-  $('#btn-inicio').disabled = true;
-  $('#btn-atras').disabled = true;
   boton.textContent = '…';
   await girar($('#ruleta'), etiquetasRuleta.indexOf(objetivoRuleta), etiquetasRuleta.length);
-  girando = false;
+  girosActivos--;
+  bloquear(false);
   if (!modoSanti) {
     girado = true;
     guardarSesion();
   }
-  $('#btn-santi').disabled = false;
-  $('#btn-inicio').disabled = false;
-  $('#btn-atras').disabled = false;
   mostrarResultado({ celebrar: true });
 }
 
-/** Muestra el resultado bajo la ruleta. Al restaurar una sesión se muestra sin confeti. */
 function mostrarResultado({ celebrar }) {
   $('#btn-girar').disabled = true;
   $('#btn-girar').textContent = modoSanti ? '👶' : '🎁';
-  $('#receptor').textContent = modoSanti ? `${bebe()} 👶` : receptor;
+  $('#receptor').textContent = modoSanti ? `${bebe()} 👶` : visible(receptor);
   $('#res-santi').hidden = !modoSanti;
   $('#res-oficial').hidden = modoSanti;
   mostrarEvento($('#evento-resultado'), modoSanti ? {} : datos.evento ?? {});
+  $('#btn-seguir').textContent = misMascotas.length ? 'Espera, ¿no olvidas algo? 🐶' : 'Ver resumen final';
   $('#t-ruleta').hidden = true;
   $('#resultado').hidden = false;
   if (!modoSanti) cargarPreferencias();
@@ -220,9 +340,20 @@ function mostrarResultado({ celebrar }) {
   $('#resultado').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
+function seguir() {
+  if (misMascotas.length) {
+    prepararMascotas();
+    ir('mascotas');
+  } else {
+    irResumen();
+  }
+}
+
+// ---------- Pistas de la persona (pantalla del resultado) ----------
+
 async function cargarPreferencias() {
   const caja = $('#prefs');
-  caja.hidden = !(preferencias.activo && tokenPref);
+  caja.hidden = !conPistas();
   if (caja.hidden) return;
   for (const el of document.querySelectorAll('.nombre-receptor')) el.textContent = receptor;
   const delReceptor = $('#pref-receptor');
@@ -271,44 +402,185 @@ async function publicarPreferencias(evento) {
   }
 }
 
-function verOficial() {
-  modoSanti = false;
-  aplicarModo(); // vuelve a dibujar la ruleta oficial, lista para girar
-  $('#t-ruleta').focus({ preventScroll: true });
+// Bloques de pistas reutilizables.
+const lectorPersona = (nombre) => crearLector({
+  titulo: `Pistas de ${visible(nombre)}`,
+  cargar: () => preferencias.leer(nombre),
+  vacio: `${visible(nombre)} todavía no deja pistas. Vuelve a mirar más adelante.`,
+});
+const lectorMascota = (mascota) => crearLector({
+  titulo: `Pistas de ${mascota}`,
+  cargar: () => preferencias.leerMascota(mascota),
+  vacio: `${mascota} todavía no deja pistas. Vuelve a mirar más adelante.`,
+});
+const editorMascota = (mascota) => crearEditor({
+  titulo: `Pistas de ${mascota}`,
+  ayuda: `¿Qué le gustaría recibir a ${mascota}? Lo ven ambos dueños y quien le regale.`,
+  placeholder: 'Ej.: juguetes que suenan, snacks de pollo, una cama nueva…',
+  cargar: () => preferencias.leerMascota(mascota),
+  guardar: (texto) => preferencias.guardarMascota(mascota, actual, tokenPref, texto),
+  listo: `¡Listo! Quien le regale a ${mascota} ya puede ver sus pistas. 🐾`,
+});
+
+// ---------- Ruletas de mascotas ----------
+
+function prepararMascotas() {
+  const propias = new Set(misMascotas.map((m) => m.nombre));
+  const candidatas = (datos.mascotas ?? []).map((m) => m.nombre).filter((n) => !propias.has(n));
+  const nombres = misMascotas.map((m) => m.nombre);
+  $('#t-mascotas-1').textContent = 'La Marti dice: ¡los perritos también participan! 🐾';
+  $('#t-mascotas-2').textContent = nombres.length > 1
+    ? `Giren la ruleta, ${listaNombres(nombres)}`
+    : `Gira la ruleta, ${nombres[0]}`;
+  const columnas = $('#columnas-mascotas');
+  columnas.replaceChildren();
+  columnas.classList.toggle('una', misMascotas.length === 1);
+
+  misMascotas.forEach((mascota, i) => {
+    const columna = document.createElement('div');
+    columna.className = 'columna';
+    const caja = document.createElement('div');
+    caja.className = 'ruleta-caja chica';
+    const puntero = document.createElement('div');
+    puntero.className = 'puntero';
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'ruleta-svg');
+    svg.setAttribute('viewBox', '-104 -104 208 208');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', `Ruleta de ${mascota.nombre}`);
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'centro';
+    boton.textContent = 'Girar';
+    caja.append(puntero, svg, boton);
+    const nombre = document.createElement('p');
+    nombre.className = 'nombre-mascota';
+    nombre.textContent = `🐶 ${mascota.nombre}`;
+    const resultado = document.createElement('div');
+    resultado.className = 'resultado-mascota';
+    resultado.hidden = true;
+    columna.append(nombre, caja, resultado);
+    columnas.append(columna);
+
+    const etiquetas = barajar(candidatas);
+    dibujarRuleta(svg, etiquetas);
+    const destino = etiquetas.indexOf(mascota.para);
+
+    const revelar = () => {
+      boton.disabled = true;
+      boton.textContent = '🐾';
+      resultado.replaceChildren(frase(mascota.nombre, mascota.para));
+      resultado.hidden = false;
+    };
+
+    if (girosMascotas[i]) {
+      girar(svg, destino, etiquetas.length, { instantaneo: true });
+      revelar();
+    } else {
+      boton.addEventListener('click', async () => {
+        boton.disabled = true;
+        boton.textContent = '…';
+        girosActivos++;
+        bloquear(true);
+        await girar(svg, destino, etiquetas.length);
+        girosActivos--;
+        if (!girando()) bloquear(false);
+        girosMascotas[i] = true;
+        guardarSesion();
+        revelar();
+        if (girosMascotas.every(Boolean)) {
+          mostrarMascotasFinal();
+          lanzarConfeti($('#confeti'));
+          navigator.vibrate?.(200);
+        }
+      });
+    }
+  });
+  if (girosMascotas.length && girosMascotas.every(Boolean)) mostrarMascotasFinal();
+  else $('#btn-resumen').hidden = true;
 }
 
-/**
- * Cierra la sesión: olvida tu resultado y el permiso para publicar sugerencias. Con `conservarNombre` recuerda quién
- * eres (al volver a la pantalla del RUT, para escribirlo de nuevo).
- */
-function cerrarSesion({ conservarNombre = false } = {}) {
-  if (!conservarNombre) actual = null;
-  receptor = null;
-  tokenPref = null;
-  girado = false;
-  try { sessionStorage.removeItem(CLAVE_SESION); } catch { /* sin almacenamiento */ }
-  $('#rut').value = '';
-  $('#rut-error').textContent = '';
-  $('#receptor').textContent = '';
-  $('#pref-mia').value = '';
-  $('#pref-estado').textContent = '';
-  $('#prefs').hidden = true;
-  $('#resultado').hidden = true;
+/** Cuando giraron todas: título final, pistas de cada mascota sorteada y editor de las propias, por columna. */
+function mostrarMascotasFinal() {
+  $('#t-mascotas-1').textContent = '¡Listo! Así quedaron los regalos de tus perritos 🐾';
+  $('#t-mascotas-2').textContent = 'Son independientes de a quién le regalan sus dueños.';
+  const resultados = document.querySelectorAll('#columnas-mascotas .resultado-mascota');
+  misMascotas.forEach((mascota, i) => {
+    const caja = resultados[i];
+    if (!caja || caja.querySelector('.caja-pref') || !conPistas()) return;
+    caja.append(lectorMascota(mascota.para), editorMascota(mascota.nombre));
+  });
+  $('#btn-resumen').hidden = false;
+}
+
+// ---------- Resumen final ----------
+
+function irResumen() {
+  marcarHecho();
+  ir('resumen');
+  pintarResumen();
+}
+
+function seccion(titulo) {
+  const s = document.createElement('section');
+  s.className = 'bloque-resumen';
+  const h = document.createElement('h3');
+  h.textContent = titulo;
+  s.append(h);
+  return s;
+}
+
+function pintarResumen() {
+  const cont = $('#contenido-resumen');
+  cont.replaceChildren();
   pintarNombreActual();
+
+  const evento = document.createElement('dl');
+  evento.className = 'evento';
+  mostrarEvento(evento, datos.evento ?? {});
+  cont.append(evento);
+
+  const amigo = seccion('🎁 Tu amigo secreto');
+  amigo.append(frase('Tú', visible(receptor), 'le regalas a'));
+  if (conPistas()) amigo.append(lectorPersona(receptor));
+  cont.append(amigo);
+
+  if (misMascotas.length) {
+    const perritos = seccion('🐶 Tus perritos');
+    for (const m of misMascotas) {
+      perritos.append(frase(m.nombre, m.para));
+      if (conPistas()) perritos.append(lectorMascota(m.para));
+    }
+    cont.append(perritos);
+  }
+
+  if (conPistas()) {
+    const editar = document.createElement('details');
+    editar.className = 'editar-pistas';
+    const resumen = document.createElement('summary');
+    resumen.textContent = misMascotas.length ? '✏️ Editar tus pistas y las de tus perritos' : '✏️ Editar tus pistas';
+    editar.append(resumen, crearEditor({
+      titulo: 'Tus pistas',
+      ayuda: 'Lo que te gustaría recibir. La página se lo muestra a quien te regala.',
+      placeholder: 'Ej.: libros, talla M, nada de chocolates',
+      cargar: () => preferencias.leer(actual),
+      guardar: (texto) => preferencias.guardar(actual, tokenPref, texto),
+      listo: '¡Listo! Tu amigo secreto ya puede ver tus pistas. 🎁',
+    }));
+    for (const m of misMascotas) editar.append(editorMascota(m.nombre));
+    cont.append(editar);
+  }
 }
 
-function volver() {
-  if (girando || !ANTERIOR[pantallaActual]) return;
-  const destino = ANTERIOR[pantallaActual];
-  if (SIN_SESION.has(destino)) cerrarSesion({ conservarNombre: destino === 'rut' });
-  ir(destino);
+function repetir() {
+  if (girando()) return;
+  girado = false;
+  girosMascotas = misMascotas.map(() => false);
+  prepararRuleta();
+  ir('ruleta');
 }
 
-function terminar() {
-  if (girando) return;
-  cerrarSesion();
-  ir('bienvenida');
-}
+// ---------- Inicio ----------
 
 /** URL del servicio de preferencias (config.json). En demo solo se usa el servidor de prueba local. */
 async function urlPreferencias() {
@@ -321,7 +593,7 @@ async function urlPreferencias() {
   }
 }
 
-/** Si la pestaña ya tenía una sesión (por ejemplo, tras una recarga), vuelve a la ruleta sin pedir el RUT. */
+/** Si la pestaña ya tenía una sesión (por ejemplo, tras una recarga), vuelve donde estaba sin pedir el RUT. */
 function restaurarSesion() {
   const s = leerSesion();
   if (!s) return;
@@ -329,12 +601,21 @@ function restaurarSesion() {
   receptor = s.receptor;
   tokenPref = s.token;
   girado = Boolean(s.girado);
+  misMascotas = Array.isArray(s.misMascotas) ? s.misMascotas : [];
+  girosMascotas = Array.isArray(s.girosMascotas) ? s.girosMascotas : misMascotas.map(() => false);
   pintarNombreActual();
-  prepararRuleta();
-  ir('ruleta');
-  if (girado) {
-    girar($('#ruleta'), etiquetasRuleta.indexOf(objetivoRuleta), etiquetasRuleta.length, { instantaneo: true });
-    mostrarResultado({ celebrar: false });
+  if (s.pantalla === 'resumen') {
+    ir('resumen');
+    pintarResumen();
+  } else if (s.pantalla === 'mascotas' && misMascotas.length) {
+    prepararMascotas();
+    ir('mascotas');
+  } else if (girado) {
+    mostrarRuletaFinal();
+    ir('ruleta');
+  } else {
+    prepararRuleta();
+    ir('ruleta');
   }
 }
 
@@ -344,7 +625,10 @@ async function iniciar() {
   }
   $('#form-rut').addEventListener('submit', comprobarRut);
   $('#btn-girar').addEventListener('click', girarRuleta);
+  $('#btn-seguir').addEventListener('click', seguir);
+  $('#btn-resumen').addEventListener('click', irResumen);
   $('#btn-terminar').addEventListener('click', terminar);
+  $('#btn-repetir').addEventListener('click', repetir);
   $('#btn-inicio').addEventListener('click', terminar);
   $('#btn-atras').addEventListener('click', volver);
   $('#btn-oficial').addEventListener('click', verOficial);

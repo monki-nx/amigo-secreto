@@ -64,5 +64,38 @@
       ]
     ],
     "cicloUnico": false
+  },
+  "mascotas": {
+    "hogares": [
+      {
+        "duenos": [
+          "Ana",
+          "Bruno"
+        ],
+        "mascotas": [
+          "Toby",
+          "Luna"
+        ]
+      },
+      {
+        "duenos": [
+          "Carla",
+          "Diego"
+        ],
+        "mascotas": [
+          "Rocky",
+          "Nala"
+        ]
+      },
+      {
+        "duenos": [
+          "Elena",
+          "Felipe"
+        ],
+        "mascotas": [
+          "Max"
+        ]
+      }
+    ]
   }
 }

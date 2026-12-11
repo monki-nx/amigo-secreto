@@ -18,6 +18,14 @@ dejar pistas de regalo para quien le regala a ella y ver las pistas de su amigo 
 - **Modo Santi** (easter egg): el botón 👶 cambia los nombres a como los llama el Santi, lo mete en la ruleta y a
   todos les toca él. No es parte del sorteo oficial; el botón "Ver mi amigo secreto de verdad" vuelve a la ruleta real.
 
+- **Sorteo de perritos:** cada hogar (pareja) inscribe sus mascotas en `mascotas.hogares` de la configuración. Las
+  mascotas se sortean entre ellas, sin regalos dentro del mismo hogar, y el resultado del hogar va cifrado en el sobre
+  de **cada** dueño: los dos lo ven con su propio RUT. Las pistas de cada mascota las puede editar cualquiera de sus
+  dueños (el servicio comprueba que el autor sea dueño y que su token calce).
+- **Flujo:** ruleta del amigo secreto → "Espera, ¿no olvidas algo? 🐶" → una ruleta por perrito → pistas por columna →
+  resumen final. Quien ya completó el sorteo en ese dispositivo va directo al resumen al escribir su RUT (hay un botón
+  para repetirlo). La sesión vive en la pestaña (`sessionStorage`, sin el RUT).
+
 **Límites:** quien conozca el RUT de otra persona puede ver su resultado y editar sus pistas. El organizador también
 podría ver todos los resultados (el script no los muestra). Es un filtro para una familia, no una caja fuerte.
 
@@ -27,7 +35,9 @@ podría ver todos los resultados (el script no los muestra). Es un filtro para u
 2. `node generar.js`: reescribe `datos.json` sin mostrar ningún par.
 3. `git add datos.json && git commit -m "Sorteo" && git push`.
 
-Rehacer el sorteo cambia los pares **y** las claves de las preferencias: hazlo antes de mandar el link.
+Rehacer el sorteo cambia los pares. Para agregar o rehacer **solo** el sorteo de mascotas sin tocar el de personas
+(ni las claves de las pistas), usa `node generar.js --conservar datos.json`: recupera el amigo secreto abriendo cada
+sobre con los RUT de `sorteo.local.json`, sin mostrarlo.
 
 ### Reglas
 

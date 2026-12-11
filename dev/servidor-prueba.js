@@ -19,28 +19,49 @@ const responderJson = (res, objeto) => {
   res.end(JSON.stringify(objeto));
 };
 
+async function leerDatos() {
+  return JSON.parse(await readFile(join(RAIZ, 'datos.ejemplo.json'), 'utf8'));
+}
 async function participante(nombre) {
-  const datos = JSON.parse(await readFile(join(RAIZ, 'datos.ejemplo.json'), 'utf8'));
-  return datos.participantes.find((p) => p.nombre === nombre);
+  return (await leerDatos()).participantes.find((p) => p.nombre === nombre);
+}
+async function mascota(nombre) {
+  return ((await leerDatos()).mascotas ?? []).find((m) => m.nombre === nombre);
 }
 
 createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
   if (url.pathname === '/api/preferencias') {
     if (req.method === 'GET') {
+      const m = url.searchParams.get('mascota');
+      if (m) {
+        if (!(await mascota(m.normalize('NFC')))) return responderJson(res, { ok: false, error: 'Mascota desconocida.' });
+        return responderJson(res, { ok: true, texto: guardadas.get(`mascota:${m.normalize('NFC')}`) ?? '' });
+      }
       const nombre = (url.searchParams.get('nombre') ?? '').normalize('NFC');
       if (!(await participante(nombre))) return responderJson(res, { ok: false, error: 'Nombre desconocido.' });
       return responderJson(res, { ok: true, texto: guardadas.get(nombre) ?? '' });
     }
     let cuerpo = '';
     for await (const trozo of req) cuerpo += trozo;
-    const { nombre = '', token = '', texto = '' } = JSON.parse(cuerpo || '{}');
-    const p = await participante(String(nombre).normalize('NFC'));
-    if (!p) return responderJson(res, { ok: false, error: 'Nombre desconocido.' });
-    if (createHash('sha256').update(String(token)).digest('hex') !== p.prefHash) {
+    const { nombre = '', mascota: nombreMascota = '', autor = '', token = '', texto = '' } = JSON.parse(cuerpo || '{}');
+    let clave;
+    let quien;
+    if (nombreMascota) {
+      const m = await mascota(String(nombreMascota).normalize('NFC'));
+      if (!m) return responderJson(res, { ok: false, error: 'Mascota desconocida.' });
+      if (!m.duenos.includes(String(autor).normalize('NFC'))) return responderJson(res, { ok: false, error: 'No autorizado.' });
+      quien = await participante(String(autor).normalize('NFC'));
+      clave = `mascota:${m.nombre}`;
+    } else {
+      quien = await participante(String(nombre).normalize('NFC'));
+      if (!quien) return responderJson(res, { ok: false, error: 'Nombre desconocido.' });
+      clave = quien.nombre;
+    }
+    if (!quien || createHash('sha256').update(String(token)).digest('hex') !== quien.prefHash) {
       return responderJson(res, { ok: false, error: 'No autorizado.' });
     }
-    guardadas.set(p.nombre, String(texto).slice(0, 500));
+    guardadas.set(clave, String(texto).slice(0, 500));
     return responderJson(res, { ok: true });
   }
   if (url.pathname === '/config.json') {

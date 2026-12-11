@@ -11,81 +11,81 @@
     {
       "nombre": "Mamá",
       "santi": "Buabua",
-      "sal": "e0uipiEQrOj2ZAC1ulnUlg==",
-      "iv": "SKEZD+fposgjgL+q",
-      "cifrado": "5lffi0h5ZGrzNKpuuW5sz1YlYHEPcUxUVzm7lnT2ow==",
+      "sal": "0nNoDy9KNb89d33QuTow8w==",
+      "iv": "z7E9dyPHBIgcXp/o",
+      "cifrado": "qp0fKPekVrkI+388PlbFTd4acGyN1dwoV8+4LhLlfKMGX76IdraSZe3bD8w8tyydRwuzl3nt2l+cseUDJOFT2C2q6R6JPMc95fKWmu7Qg5w=",
       "prefSal": "/QIH/FuCODLMbcDntHsVrg==",
       "prefHash": "30d1c672eea0bee98dbb5a8e23d2c0ea8d7fb250ec190d98d1df742d8d4c5e74"
     },
     {
       "nombre": "Papá",
       "santi": "Tata",
-      "sal": "9c8YcmgNJXf6cFmXrn1iNw==",
-      "iv": "YJtO3K5wzUugkpUG",
-      "cifrado": "Sn3hb+BoTMpG2OKce9kmKwOTZEoJl+Dr8j4xJzs1Fw==",
+      "sal": "enD1KmttQtG112GgtfFnnQ==",
+      "iv": "1ocX3x4siAmuKaZv",
+      "cifrado": "/wHcQ8M3AWhaiVWyHGbiuHmq+Fo5j/5fwXi+9n4rfrDzCUlHIYwhKPD1dcociJSpnt0udgn+FRjybvyOTYuEZaQFcphmMXQ9M6zVDG+xxHY=",
       "prefSal": "MfoN7/0jWVSOaG1x9f8J8w==",
       "prefHash": "dc38d74bc31d6600ad7ca4ce5d219f4ace358ec5c3411a41997ccd3841eb8251"
     },
     {
       "nombre": "Nico",
       "santi": "Nana",
-      "sal": "j2YdNG2RnFwx/C63JBDfvA==",
-      "iv": "EM6mZ3L94zbcZH7A",
-      "cifrado": "F2CuRNqygCFPuA4uSJ6qAtM7VpMXy05pVVbmxI9x/rxw2w==",
+      "sal": "9luuNBArTsH5jyJjFq26VA==",
+      "iv": "a8JVUKZXdhl2cYJq",
+      "cifrado": "PZzq1s9ftvqcd+QV244eF8aiAlMey2GeFMH3SS4pg6LEkCxFwYwo3+FHSOUcQF8/UN97oJd9qDcDBEBB3sOPLorTUWL6m44grIy8UoN0r3X9daLwk8T0/iuB/l7lV0q+zAFq+KQb3Xduxhcy+nDtkH+5pwHMEw==",
       "prefSal": "vz7cK71GlRen6YMm4bzE0A==",
       "prefHash": "e4a89a79b7f2d48c2295b7262f3f426a60ef25fe2e8396c78abd589d7c286fda"
     },
     {
       "nombre": "Andrés",
       "santi": "Dede",
-      "sal": "9bnlrbHan9htNRq6iNWc6A==",
-      "iv": "8e2+A9xlgPZ9zoa2",
-      "cifrado": "o+J8RUyQDzZmC1kum811YyOT4YU6bkHM6J2Og7tEhd8r",
+      "sal": "Rpq3EwcUdk6wKS6OppYzRw==",
+      "iv": "iqbkE51XRpDILM4d",
+      "cifrado": "PBvHPk3U10AM39jLnWN3Tsyh7R9RXzNxCLm/r/KQ1Su8Rmb6QeS+pU3UynAhsIjhTR9GbxgNy6SipdE1mpNM81KOSRUCr7FA2bY/JDcyk1qs25fA88dedh2zvrAxLXdFB2aAsEnk3g7DVSN5aQi99cuqIA==",
       "prefSal": "FCH8kbWMLUz7EwtpwDuIzQ==",
       "prefHash": "2f4d04a4afac7c1efe0db3f357e659b80f776068c275c242ef7f33b00da0641d"
     },
     {
       "nombre": "Maca",
       "santi": "Mamam",
-      "sal": "KzGmuJtvLFbSkj50WQnidQ==",
-      "iv": "Sq29nC8TZ3NlfFv9",
-      "cifrado": "ZZLm3okAx06TQw6Fv+8KBZemLR2MP1ZorxZu42zf4bg=",
+      "sal": "UaZ0Rct08Sv9r8IunocSPQ==",
+      "iv": "V9yoqofk9nhuGN6+",
+      "cifrado": "EHpucIpxz1R8vUdqn+TC/ENvAZP+bZTULj7VGEFQwXvaIzM6Xx2pdsk4snM4MmAMJYoft0UHRntNcFyZjIedcazyogakqgF6ANqHPXzDm3jytYlYivnvM6N5OiNJVxZm6sWw5hVybD0JilbG+UDkFP7oWA==",
       "prefSal": "T/Yi+RX2rV6975lm0/56Dw==",
       "prefHash": "c697b8335d720f34078bb984be084d4c15456ef41284b65e98785bdf24951ebe"
     },
     {
       "nombre": "Nacho",
       "santi": "Na",
-      "sal": "RKVfzU7Q7/TkOgV4jOfpOg==",
-      "iv": "EiAdJIp5i6merfsd",
-      "cifrado": "OQUobbG6nOB1Pz3Hi2ty9wBZ5Z2dtRHb1VCx0DZbPdw=",
+      "sal": "5CTGf7lG2zI4V42N+Pa59w==",
+      "iv": "sT0uETMqbLSwsZ6d",
+      "cifrado": "/tx9RoyN86/rdjDcysjrzC1ZzG7RmPBaESSdTLmUHgo=",
       "prefSal": "fZO2l0Itay1zmDQOGAwjFw==",
       "prefHash": "955d170597148f46cecd5cbdab8f229d17298d6d8a7550e76e8712c17767ebf3"
     },
     {
       "nombre": "Gabo",
       "santi": "Papao",
-      "sal": "lfpwS0IopjJGkmO5ar2RBg==",
-      "iv": "91I6WC6PxzmiBXtt",
-      "cifrado": "Zd1AmytWDOqzimQ5M2XD43UijGofW1nrH5iBSjOO1A==",
+      "sal": "MZNAxdQGtcojfMM7TelO8g==",
+      "iv": "31pkWDAP5TaeHihP",
+      "cifrado": "FktYSzQOFrjsYM07FZDVZXU5e6SE4dzIXWhm8BFEswwR+Hg9sQD68M1Nll16ClBobDomszqXocJgGWPmEdJWCRyfiJZ20dSPqCE1dl2KcHRFS6KH2BnJPx8ZZz9BLS+Bk7sWg/z0ZhVQJQvL0e13BC8k",
       "prefSal": "Zyg+TDrw9071LbImgyXiJw==",
       "prefHash": "3a0c4582a3d4972ea16f2d4f46cb3eee631506cb43c1a7713a9e1f36294cc4f5"
     },
     {
       "nombre": "Franci",
       "santi": "Caca",
-      "sal": "sgvDbqZ5b7/lcNh0KVSS1g==",
-      "iv": "Uxo1Y05vzlvfOkok",
-      "cifrado": "UkQ1gngObq8Dl51ZlgzwAM4/7CCVbZYLB76Ai8cBfQ==",
+      "sal": "hx7lAiS1Cea/eSdAh79ZZQ==",
+      "iv": "qGZL/P7yHR3kGyRY",
+      "cifrado": "Lq6PrnSkaEXg/EM6cMbp57Jh9OxwQZhu84y4HaJZ0KNvf4sAz49UZGOLXJOVWzXlTKg5osG2R1+hhlp7JGMXwEXYZePFrZ+akMc0rdcTdb7ztDTLn8wpufI5n4EFWPjT/OH5RPOdufmQvMrvbHyrxclSBg==",
       "prefSal": "teb9X7XGckBNCoEon80TOw==",
       "prefHash": "dc2e49d6cc431cabfa65c8c3c035da6573cbc8e88e1f6aa4cd4d36a5dd992b64"
     },
     {
       "nombre": "Javi",
       "santi": "Jaja",
-      "sal": "CEwczoJ6KG+3vUy84vOjQA==",
-      "iv": "viAJowd0QOIOEZvf",
-      "cifrado": "uJE0PV2iNneFWTxKQyr6v/WESiQIDN9Y9GAyn3AbZHo=",
+      "sal": "pQNtVzrhAgUWaStvgvQWOg==",
+      "iv": "qIsIy+DQD0ED5+d0",
+      "cifrado": "46IJZjG6LOCVtBrexoDDPEQmc3kPK2la5mJnIh8mSKNnISSakBEg1pzOztSRfEJjredjcw2Fv6NFjHMg2SejG31e8jXmX66NHykIIagoniZgJrh2DmB5nP+Wb4oeqpXjmsiI13Xg8pIYf22CMFS9inWx",
       "prefSal": "btwJx9th79sbJvX09THuqg==",
       "prefHash": "4a17f3f0678560ff680e7797f78ae1adbbcd18d3cbe51494fe981c2093d3fc68"
     }
@@ -93,5 +93,56 @@
   "modoSanti": {
     "bebe": "Santi",
     "titulo": "Amigo secreto según el Santi"
-  }
+  },
+  "mascotas": [
+    {
+      "nombre": "Gastón",
+      "duenos": [
+        "Nico",
+        "Franci"
+      ]
+    },
+    {
+      "nombre": "Fermín",
+      "duenos": [
+        "Nico",
+        "Franci"
+      ]
+    },
+    {
+      "nombre": "Mati",
+      "duenos": [
+        "Maca",
+        "Gabo"
+      ]
+    },
+    {
+      "nombre": "Sofi",
+      "duenos": [
+        "Maca",
+        "Gabo"
+      ]
+    },
+    {
+      "nombre": "Chokita",
+      "duenos": [
+        "Andrés",
+        "Javi"
+      ]
+    },
+    {
+      "nombre": "Bruna",
+      "duenos": [
+        "Andrés",
+        "Javi"
+      ]
+    },
+    {
+      "nombre": "Vicky",
+      "duenos": [
+        "Mamá",
+        "Papá"
+      ]
+    }
+  ]
 }
