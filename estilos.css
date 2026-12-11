@@ -30,6 +30,7 @@ body {
 }
 
 .tarjeta {
+  position: relative;
   width: 100%;
   max-width: 460px;
   background: var(--crema);
@@ -224,7 +225,32 @@ textarea:focus-visible { outline: 3px solid var(--oro); outline-offset: 2px; }
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Aviso de demo */
-.aviso-demo { margin: -10px 0 14px; padding: 6px 10px; border-radius: 10px; background: #fdecc8; color: #7a5300; font-size: .9rem; font-weight: 600; }
+/* La ✕ queda pegada arriba al hacer scroll (sticky) sin ocupar espacio (alto 0). */
+.barra-cerrar {
+  position: sticky;
+  top: 10px;
+  height: 0;
+  margin: -18px -12px 0 0;
+  display: flex;
+  justify-content: flex-end;
+  z-index: 3;
+}
+.btn-cerrar {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: #f3ead9;
+  color: var(--texto);
+  font: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .15);
+}
+.btn-cerrar:hover { background: var(--borde); }
+.btn-cerrar:disabled { opacity: .35; cursor: default; }
+.aviso-demo { margin: -10px 36px 14px 0; padding: 6px 10px; border-radius: 10px; background: #fdecc8; color: #7a5300; font-size: .9rem; font-weight: 600; }
 
 /* Easter egg: Modo Santi */
 .pie { margin-top: 20px; }

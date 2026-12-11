@@ -26,6 +26,7 @@ const participante = (nombre) => datos.participantes.find((p) => p.nombre === no
 const visible = (nombre) => (modoSanti ? participante(nombre)?.santi ?? nombre : nombre);
 
 function ir(pantalla) {
+  $('#btn-inicio').hidden = pantalla === 'bienvenida';
   for (const p of document.querySelectorAll('.pantalla')) p.classList.toggle('activa', p.id === `p-${pantalla}`);
   scrollTo({ top: 0 });
   document.querySelector(`#p-${pantalla} [tabindex="-1"]`)?.focus({ preventScroll: true });
@@ -161,10 +162,12 @@ async function girarRuleta() {
   girando = true;
   boton.disabled = true;
   $('#btn-santi').disabled = true;
+  $('#btn-inicio').disabled = true;
   boton.textContent = '…';
   await girar($('#ruleta'), etiquetasRuleta.indexOf(objetivoRuleta), etiquetasRuleta.length);
   girando = false;
   $('#btn-santi').disabled = false;
+  $('#btn-inicio').disabled = false;
   boton.textContent = modoSanti ? '👶' : '🎁';
 
   $('#receptor').textContent = modoSanti ? `${bebe()} 👶` : receptor;
@@ -243,7 +246,9 @@ function terminar() {
   $('#rut').value = '';
   $('#receptor').textContent = '';
   $('#pref-mia').value = '';
+  $('#rut-error').textContent = '';
   $('#prefs').hidden = true;
+  $('#resultado').hidden = true;
   pintarNombreActual();
   ir('bienvenida');
 }
@@ -266,6 +271,7 @@ async function iniciar() {
   $('#form-rut').addEventListener('submit', comprobarRut);
   $('#btn-girar').addEventListener('click', girarRuleta);
   $('#btn-terminar').addEventListener('click', terminar);
+  $('#btn-inicio').addEventListener('click', () => { if (!girando) terminar(); });
   $('#btn-oficial').addEventListener('click', verOficial);
   $('#btn-santi').addEventListener('click', alternarModoSanti);
   $('#form-pref').addEventListener('submit', publicarPreferencias);
