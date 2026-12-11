@@ -331,7 +331,7 @@ function mostrarResultado({ celebrar }) {
   $('#res-santi').hidden = !modoSanti;
   $('#res-oficial').hidden = modoSanti;
   mostrarEvento($('#evento-resultado'), modoSanti ? {} : datos.evento ?? {});
-  $('#btn-seguir').textContent = misMascotas.length ? 'Espera, ¡cambios de última hora!' : 'Ver resumen final';
+  $('#btn-seguir').textContent = misMascotas.length ? 'Espera, ¡hay más!' : 'Ver resumen final';
   $('#t-ruleta').hidden = true;
   $('#resultado').hidden = false;
   if (!modoSanti) cargarPreferencias();
