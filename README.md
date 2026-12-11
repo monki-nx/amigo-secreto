@@ -38,7 +38,22 @@ Rehacer el sorteo cambia los pares **y** las claves de las preferencias: hazlo a
 - `prohibidos`: pares que no se regalan entre sí, en ningún sentido.
 - `cicloUnico`: si es `true`, se forma una sola cadena (A → B → … → A).
 
-## Activar las preferencias (una vez, unos 5 minutos)
+## Preferencias: servicio publicado
+
+Activo desde el 2026-12-11: Google Sheet "Amigo secreto - preferencias" en la cuenta Google **personal** de Ignacio,
+con su Apps Script publicado como aplicación web (versión 1). La URL está en `config.json`.
+
+Para actualizar el script sin cambiar la URL (desde `apps-script/`, con la sesión personal de clasp):
+
+```bash
+clasp --user personal push --force
+clasp --user personal create-deployment --deploymentId AKfycbwJ-tt56RdxSjuAqtTRws5KpUTIkvIkLq2BUQJxBeSFqzbmNxM5t1bzUcqLWBwRxhpH --description "vN"
+```
+
+`apps-script/.clasp.json` (id del script) está fuera de git. Si falta, recréalo con
+`{"scriptId": "1B_Enh6hXUPZK0wTzwJgV2SHm5EofCKxnF4Wf6i5UHZklsZMnBSvVj7ud", "rootDir": ""}`.
+
+## Activar las preferencias desde cero (unos 5 minutos)
 
 1. Con tu cuenta **personal** de Google, crea una Google Sheet nueva (por ejemplo, "Amigo secreto - preferencias").
 2. En la hoja: **Extensiones → Apps Script**. Borra lo que haya y pega el contenido de `apps-script/Codigo.gs`. Guarda.
