@@ -8,7 +8,7 @@ const $ = (selector) => document.querySelector(selector);
 
 // ?demo carga datos ficticios (datos.ejemplo.json) para probar sin tocar el sorteo real.
 const DEMO = new URLSearchParams(location.search).has('demo');
-const BAJADA = '¡Bienvenido al sorteo de este año! En un minuto vas a saber a quién te toca regalarle.';
+const BAJADA = '¡Bienvenido al sorteo de este año! En un minuto vas a saber a quién te toca regalarle. ¡Luego podrás compartir sugerencias de lo que quieres!';
 
 let datos = null;
 let actual = null; // nombre oficial de quien usa la página
