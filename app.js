@@ -556,17 +556,26 @@ function pintarResumen() {
   }
 
   if (conPistas()) {
-    const editar = seccion(misMascotas.length ? '✏️ Tus pistas y las de tus perritos' : '✏️ Tus pistas');
+    const editar = seccion(misMascotas.length ? 'Tus pistas y las de tus perritos' : 'Tus pistas');
     editar.classList.add('editar-pistas');
-    editar.append(crearEditor({
+    // Un desplegable por editor, cerrados al inicio.
+    const desplegable = (titulo, editor) => {
+      const d = document.createElement('details');
+      d.className = 'desplegable';
+      const sum = document.createElement('summary');
+      sum.textContent = titulo;
+      d.append(sum, editor);
+      return d;
+    };
+    editar.append(desplegable('✏️ Tus pistas', crearEditor({
       titulo: 'Tus pistas',
       ayuda: 'Lo que te gustaría recibir. La página se lo muestra a quien te regala.',
       placeholder: 'Ej.: libros, talla M, nada de chocolates',
       cargar: () => preferencias.leer(actual),
       guardar: (texto) => preferencias.guardar(actual, tokenPref, texto),
       listo: '¡Listo! Tu amigo secreto ya puede ver tus pistas. 🎁',
-    }));
-    for (const m of misMascotas) editar.append(editorMascota(m.nombre));
+    })));
+    for (const m of misMascotas) editar.append(desplegable(`🐶 Pistas de ${m.nombre}`, editorMascota(m.nombre)));
     cont.append(editar);
   }
 }

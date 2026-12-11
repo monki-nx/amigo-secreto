@@ -318,6 +318,11 @@ body.santi .tarjeta { border-top-color: var(--oro); }
 .bloque-resumen h3 { margin: 0; font-size: 1.05rem; }
 .bloque-resumen .caja-pref { background: #fffaf0; }
 .editar-pistas .caja-pref { background: #fffaf0; }
+.desplegable { border: 1px solid var(--borde); border-radius: 12px; background: #fffaf0; }
+.desplegable summary { cursor: pointer; font-weight: 700; padding: 12px 14px; list-style-position: inside; }
+.desplegable[open] summary { border-bottom: 1px solid var(--borde); }
+.desplegable .caja-pref { border: 0; border-radius: 0 0 12px 12px; }
+.desplegable .caja-pref > h3 { display: none; } /* el título ya está en el desplegable */
 
 @media (prefers-reduced-motion: reduce) {
   .pantalla.activa, .resultado { animation: none; }
