@@ -72,9 +72,7 @@ function pintarNombreActual() {
 
 function aplicarModo() {
   document.body.classList.toggle('santi', modoSanti);
-  const boton = $('#btn-santi');
-  boton.setAttribute('aria-pressed', String(modoSanti));
-  boton.textContent = modoSanti ? 'Salir del Modo Santi' : '👶 Modo Santi';
+  $('#btn-santi').setAttribute('aria-pressed', String(modoSanti));
   const titulo = modoSanti
     ? datos.modoSanti?.titulo ?? `Amigo secreto según el ${bebe()}`
     : datos.evento?.titulo ?? 'Amigo secreto familiar';

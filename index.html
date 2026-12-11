@@ -12,8 +12,10 @@
 </head>
 <body>
   <main class="tarjeta">
-    <div class="barra-cerrar">
-      <button id="btn-inicio" class="btn-cerrar" type="button" aria-label="Volver al inicio" title="Volver al inicio" hidden>✕</button>
+    <div class="barra-superior">
+      <!-- Easter egg (nombre interno: Modo Santi). El emoji se reemplazará por una foto del Santi. -->
+      <button id="btn-santi" class="btn-redondo btn-santi" type="button" aria-pressed="false" aria-label="Sorpresa" hidden><span class="santi-icono" aria-hidden="true">👶</span></button>
+      <button id="btn-inicio" class="btn-redondo btn-cerrar" type="button" aria-label="Volver al inicio" title="Volver al inicio" hidden>✕</button>
     </div>
     <p id="aviso-demo" class="aviso-demo" hidden>Modo demo: datos ficticios, no es el sorteo real.</p>
 
@@ -110,9 +112,6 @@
       </div>
     </section>
 
-    <div class="pie">
-      <button id="btn-santi" class="btn-santi" type="button" aria-pressed="false" hidden>👶 Modo Santi</button>
-    </div>
   </main>
   <canvas id="confeti" aria-hidden="true"></canvas>
   <noscript><p class="noscript">Esta página necesita JavaScript. Ábrela en Chrome, Safari o Firefox.</p></noscript>

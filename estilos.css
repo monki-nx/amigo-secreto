@@ -225,17 +225,18 @@ textarea:focus-visible { outline: 3px solid var(--oro); outline-offset: 2px; }
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Aviso de demo */
-/* La ✕ queda pegada arriba al hacer scroll (sticky) sin ocupar espacio (alto 0). */
-.barra-cerrar {
+/* Barra superior pegada arriba al hacer scroll (sticky), sin ocupar espacio (alto 0):
+   a la izquierda el easter egg 👶 (Modo Santi), a la derecha la ✕ para volver al inicio. */
+.barra-superior {
   position: sticky;
   top: 10px;
   height: 0;
-  margin: -18px -12px 0 0;
+  margin: -18px -12px 0 -12px;
   display: flex;
-  justify-content: flex-end;
+  align-items: flex-start;
   z-index: 3;
 }
-.btn-cerrar {
+.btn-redondo {
   width: 40px;
   height: 40px;
   border: 0;
@@ -247,26 +248,21 @@ textarea:focus-visible { outline: 3px solid var(--oro); outline-offset: 2px; }
   line-height: 1;
   cursor: pointer;
   box-shadow: 0 2px 6px rgba(0, 0, 0, .15);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  overflow: hidden;
 }
-.btn-cerrar:hover { background: var(--borde); }
+.btn-redondo:hover { background: var(--borde); }
+.btn-cerrar { margin-left: auto; }
+.santi-icono { font-size: 1.5rem; }
+.santi-icono img { width: 100%; height: 100%; object-fit: cover; }
+.btn-santi[aria-pressed="true"] { background: #fff4c7; box-shadow: 0 0 0 3px var(--oro), 0 2px 6px rgba(0, 0, 0, .15); }
+.btn-santi:disabled { opacity: .5; cursor: default; }
 .btn-cerrar:disabled { opacity: .35; cursor: default; }
-.aviso-demo { margin: -10px 36px 14px 0; padding: 6px 10px; border-radius: 10px; background: #fdecc8; color: #7a5300; font-size: .9rem; font-weight: 600; }
+.aviso-demo { margin: -10px 36px 14px 36px; padding: 6px 10px; border-radius: 10px; background: #fdecc8; color: #7a5300; font-size: .9rem; font-weight: 600; }
 
 /* Easter egg: Modo Santi */
-.pie { margin-top: 20px; }
-.btn-santi {
-  background: none;
-  border: 1px dashed var(--borde);
-  border-radius: 999px;
-  padding: 6px 14px;
-  color: var(--suave);
-  font: inherit;
-  font-size: .85rem;
-  cursor: pointer;
-  opacity: .75;
-}
-.btn-santi:hover { opacity: 1; }
-.btn-santi:disabled { opacity: .4; cursor: default; }
 body.santi {
   --verde: #2f6690;
   --verde-2: #6fb1d6;
@@ -276,7 +272,6 @@ body.santi {
   --crema: #fffdf5;
 }
 body.santi .tarjeta { border-top-color: var(--oro); }
-body.santi .btn-santi { border-style: solid; border-color: var(--oro); background: #fff4c7; color: var(--texto); opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) {
   .pantalla.activa, .resultado { animation: none; }
