@@ -197,8 +197,8 @@ function aplicarModo() {
   const titulo = modoSanti
     ? datos.modoSanti?.titulo ?? `Amigo secreto según el ${bebe()}`
     : datos.evento?.titulo ?? 'Amigo secreto familiar';
-  $('#titulo').textContent = titulo;
-  document.title = titulo;
+  $('#titulo').textContent = titulo; // los saltos de línea se respetan (white-space: pre-line)
+  document.title = titulo.replace(/\s*\n\s*/g, ' ');
   $('#icono').textContent = modoSanti ? '🍼' : '🎁';
   $('#bajada').textContent = modoSanti
     ? `Modo Santi activado: aquí todos se llaman como los llama el ${bebe()}. 👶`

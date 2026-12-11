@@ -191,7 +191,8 @@ function enviarCorreo_(cuerpo) {
 
   const datos = datos_(false);
   const evento = datos.evento || {};
-  const titulo = String(evento.titulo || 'Amigo secreto');
+  const titulo = String(evento.titulo || 'Amigo secreto').replace(/\s*\n\s*/g, ' '); // en una línea
+  const ASUNTO = 'Amigo secreto - Familia Ridal - Resumen';
   const filasEvento = [['Monto', evento.monto], ['Fecha', evento.fecha], ['Lugar', evento.lugar]]
     .filter(function (f) { return f[1]; });
   const bloquePistas = function (quienRecibe, texto) {
@@ -227,7 +228,7 @@ function enviarCorreo_(cuerpo) {
     '<a href="' + SITIO_URL + '">' + SITIO_URL + '</a> con tu RUT.</p></div>';
   texto += '\n\nLas pistas pueden cambiar: revísalas en ' + SITIO_URL + ' con tu RUT.';
 
-  MailApp.sendEmail({ to: correo, subject: titulo + ' · tu resumen', htmlBody: html, body: texto, name: titulo });
+  MailApp.sendEmail({ to: correo, subject: ASUNTO, htmlBody: html, body: texto, name: titulo });
   cache.put(claveCuota, String(enviados + 1), 21600);
   return responder_({ ok: true });
 }
