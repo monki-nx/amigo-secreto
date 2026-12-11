@@ -40,7 +40,7 @@
           <span class="num" aria-hidden="true">2</span>
           <div>
             <strong>Escribe tu RUT</strong>
-            <p>Sin puntos y con guión, por ejemplo <code>12345678-9</code>. Es tu clave: así nadie más ve tu resultado.</p>
+            <p>Sin puntos y con guión, por ejemplo <code>12345678-9</code>. Sirve para confirmar que eres tú, así que usa solo el tuyo, nunca el de otra persona.</p>
           </div>
         </li>
         <li>
@@ -66,7 +66,8 @@
       <form id="form-rut" novalidate>
         <label for="rut">Escribe tu RUT, sin puntos y con guión</label>
         <input id="rut" name="rut" type="text" placeholder="12345678-9" autocomplete="off"
-               autocapitalize="characters" spellcheck="false" maxlength="14" required>
+               autocapitalize="characters" spellcheck="false" maxlength="14" required aria-describedby="rut-aviso">
+        <p id="rut-aviso" class="ayuda aviso-rut">🔒 Tu RUT solo sirve para confirmar que eres tú. Por favor, no escribas el RUT de otra persona.</p>
         <p id="rut-error" class="error" role="alert"></p>
         <button id="btn-rut" class="btn" type="submit">Comprobar</button>
       </form>
