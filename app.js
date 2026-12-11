@@ -35,6 +35,9 @@ const bebe = () => datos?.modoSanti?.bebe ?? 'Santi';
 const participante = (nombre) => datos.participantes.find((p) => p.nombre === nombre);
 /** Nombre que se ve en pantalla: el apodo oficial o, en Modo Santi, como lo llama el Santi. */
 const visible = (nombre) => (modoSanti ? participante(nombre)?.santi ?? nombre : nombre);
+/** En Modo Santi todos los perritos son "Guauguau" (easter egg: para ver los reales hay que salir del modo). */
+const GUAU = 'Guauguau';
+const visibleMascota = (nombre) => (modoSanti ? GUAU : nombre);
 const conPistas = () => preferencias.activo && Boolean(tokenPref);
 const girando = () => girosActivos > 0;
 
@@ -206,6 +209,7 @@ function aplicarModo() {
     if (!modoSanti && girado) mostrarRuletaFinal();
     else prepararRuleta();
   }
+  if (pantallaActual === 'mascotas' && misMascotas.length) prepararMascotas();
   if (pantallaActual === 'resumen') pintarResumen();
 }
 
@@ -410,17 +414,17 @@ const lectorPersona = (nombre) => crearLector({
   vacio: `${visible(nombre)} todavía no deja pistas. Vuelve a mirar más adelante.`,
 });
 const lectorMascota = (mascota) => crearLector({
-  titulo: `Pistas de ${mascota}`,
+  titulo: `Pistas de ${visibleMascota(mascota)}`,
   cargar: () => preferencias.leerMascota(mascota),
-  vacio: `${mascota} todavía no deja pistas. Vuelve a mirar más adelante.`,
+  vacio: `${visibleMascota(mascota)} todavía no deja pistas. Vuelve a mirar más adelante.`,
 });
 const editorMascota = (mascota) => crearEditor({
-  titulo: `Pistas de ${mascota}`,
-  ayuda: `¿Qué le gustaría recibir a ${mascota}? Lo ven ambos dueños y quien le regale.`,
+  titulo: `Pistas de ${visibleMascota(mascota)}`,
+  ayuda: `¿Qué le gustaría recibir a ${visibleMascota(mascota)}? Lo ven ambos dueños y quien le regale.`,
   placeholder: 'Ej.: juguetes que suenan, snacks de pollo, una cama nueva…',
   cargar: () => preferencias.leerMascota(mascota),
   guardar: (texto) => preferencias.guardarMascota(mascota, actual, tokenPref, texto),
-  listo: `¡Listo! Quien le regale a ${mascota} ya puede ver sus pistas. 🐾`,
+  listo: `¡Listo! Quien le regale a ${visibleMascota(mascota)} ya puede ver sus pistas. 🐾`,
 });
 
 // ---------- Ruletas de mascotas ----------
@@ -428,7 +432,7 @@ const editorMascota = (mascota) => crearEditor({
 function prepararMascotas() {
   const propias = new Set(misMascotas.map((m) => m.nombre));
   const candidatas = (datos.mascotas ?? []).map((m) => m.nombre).filter((n) => !propias.has(n));
-  const nombres = misMascotas.map((m) => m.nombre);
+  const nombres = misMascotas.map((m) => visibleMascota(m.nombre));
   $('#t-mascotas-1').textContent = 'La Marti dice: ¡los perritos también participan! 🐩🐾';
   $('#t-mascotas-2').textContent = nombres.length > 1
     ? `Giren la ruleta, ${listaNombres(nombres)}`
@@ -456,21 +460,21 @@ function prepararMascotas() {
     caja.append(puntero, svg, boton);
     const nombre = document.createElement('p');
     nombre.className = 'nombre-mascota';
-    nombre.textContent = `🐶 ${mascota.nombre}`;
+    nombre.textContent = `🐶 ${visibleMascota(mascota.nombre)}`;
     const resultado = document.createElement('div');
     resultado.className = 'resultado-mascota';
     resultado.hidden = true;
     columna.append(nombre, caja, resultado);
     columnas.append(columna);
 
-    const etiquetas = barajar(candidatas);
-    dibujarRuleta(svg, etiquetas);
+    const etiquetas = barajar(candidatas); // nombres reales: definen dónde se detiene la ruleta
+    dibujarRuleta(svg, etiquetas.map(visibleMascota));
     const destino = etiquetas.indexOf(mascota.para);
 
     const revelar = () => {
       boton.disabled = true;
       boton.textContent = '🐾';
-      resultado.replaceChildren(frase(mascota.nombre, mascota.para));
+      resultado.replaceChildren(frase(visibleMascota(mascota.nombre), visibleMascota(mascota.para)));
       resultado.hidden = false;
     };
 
@@ -549,7 +553,7 @@ function pintarResumen() {
   if (misMascotas.length) {
     const perritos = seccion('🐶 Tus perritos');
     for (const m of misMascotas) {
-      perritos.append(frase(m.nombre, m.para));
+      perritos.append(frase(visibleMascota(m.nombre), visibleMascota(m.para)));
       if (conPistas()) perritos.append(lectorMascota(m.para));
     }
     cont.append(perritos);
@@ -575,7 +579,9 @@ function pintarResumen() {
       guardar: (texto) => preferencias.guardar(actual, tokenPref, texto),
       listo: '¡Listo! Tu amigo secreto ya puede ver tus pistas. 🎁',
     })));
-    for (const m of misMascotas) editar.append(desplegable(`🐶 Pistas de ${m.nombre}`, editorMascota(m.nombre)));
+    for (const m of misMascotas) {
+      editar.append(desplegable(`🐶 Pistas de ${visibleMascota(m.nombre)}`, editorMascota(m.nombre)));
+    }
     cont.append(editar);
   }
 }
