@@ -591,11 +591,6 @@ function pintarResumen() {
 function tarjetaCorreo() {
   const caja = seccion('📧 Recibe una copia por correo');
   caja.classList.add('tarjeta-correo');
-  const ayuda = document.createElement('p');
-  ayuda.className = 'ayuda';
-  ayuda.textContent = preferencias.demo
-    ? 'Modo demo: no se envía ningún correo.'
-    : 'Te enviamos este resumen: a quién le regalas, a quién le regalan tus perritos y sus pistas.';
   const form = document.createElement('form');
   form.className = 'form-correo';
   form.noValidate = true;
@@ -647,7 +642,7 @@ function tarjetaCorreo() {
       boton.disabled = false;
     }
   });
-  caja.append(ayuda, form);
+  caja.append(form);
   return caja;
 }
 
