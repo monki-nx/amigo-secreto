@@ -1,3 +1,5 @@
 # Datos reales (nombres y RUTs): solo en el PC del organizador, nunca en el repo.
 *.local.json
 node_modules/
+# Configuración local de clasp (id del script de Apps Script en la cuenta personal).
+apps-script/.clasp.json

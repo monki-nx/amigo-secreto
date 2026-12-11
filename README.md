@@ -16,7 +16,7 @@ dejar pistas de regalo para quien le regala a ella y ver las pistas de su amigo 
   quien tiene el RUT puede escribir las suyas: el navegador deriva un token del RUT y el servicio compara su SHA-256
   con el `prefHash` publicado en `datos.json`.
 - **Modo Santi** (easter egg): el botón 👶 cambia los nombres a como los llama el Santi, lo mete en la ruleta y a
-  todos les toca él. No es parte del sorteo oficial: es una invitación a llevarle un regalito aparte.
+  todos les toca él. No es parte del sorteo oficial; el botón "Ver mi amigo secreto de verdad" vuelve a la ruleta real.
 
 **Límites:** quien conozca el RUT de otra persona puede ver su resultado y editar sus pistas. El organizador también
 podría ver todos los resultados (el script no los muestra). Es un filtro para una familia, no una caja fuerte.

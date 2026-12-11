@@ -251,8 +251,6 @@ body.santi {
 }
 body.santi .tarjeta { border-top-color: var(--oro); }
 body.santi .btn-santi { border-style: solid; border-color: var(--oro); background: #fff4c7; color: var(--texto); opacity: 1; }
-.res-santi { background: #fff4c7; border: 2px dashed var(--oro); border-radius: 14px; padding: 14px; }
-.res-santi p { margin: 0 0 12px; }
 
 @media (prefers-reduced-motion: reduce) {
   .pantalla.activa, .resultado { animation: none; }
