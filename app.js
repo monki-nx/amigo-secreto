@@ -134,11 +134,11 @@ async function comprobarRut(evento) {
   const boton = $('#btn-rut');
   const rut = normalizarRut($('#rut').value);
   if (!rut) {
-    error.textContent = 'Escríbelo sin puntos y con guión, por ejemplo 12345678-9.';
+    error.textContent = 'Escríbelo sin puntos ni guión, por ejemplo 123456789 (si termina en K, escríbela al final).';
     return;
   }
   if (!rutValido(rut)) {
-    error.textContent = 'Ese RUT no es válido. Revisa el número que va después del guión.';
+    error.textContent = 'Ese RUT no es válido. Revisa el último dígito.';
     return;
   }
   error.textContent = '';

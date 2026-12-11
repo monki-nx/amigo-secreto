@@ -72,5 +72,5 @@ npm test                      # 12 tests
 node dev/servidor-prueba.js   # http://127.0.0.1:8765/?demo  (incluye un servicio de preferencias de prueba)
 ```
 
-`?demo` carga `datos.ejemplo.json`, con datos ficticios. RUT de prueba: Ana `11111111-1`, Bruno `12345678-5`,
-Carla `22222222-2`, Diego `7654321-6`. En GitHub Pages, `?demo` funciona sin preferencias.
+`?demo` carga `datos.ejemplo.json`, con datos ficticios. RUT de prueba (se escriben sin puntos ni guión; con ellos también funciona): Ana `111111111`,
+Bruno `123456785`, Carla `222222222`, Diego `76543216`. En GitHub Pages, `?demo` funciona sin preferencias.

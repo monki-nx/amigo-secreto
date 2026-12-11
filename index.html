@@ -40,7 +40,7 @@
           <span class="num" aria-hidden="true">2</span>
           <div>
             <strong>Escribe tu RUT</strong>
-            <p>Sin puntos y con guión, por ejemplo <code>12345678-9</code>. Sirve para confirmar que eres tú, así que usa solo el tuyo, nunca el de otra persona.</p>
+            <p>Sin puntos ni guión, por ejemplo <code>123456789</code> (si termina en K, escríbela al final). Sirve para confirmar que eres tú, así que usa solo el tuyo, nunca el de otra persona.</p>
           </div>
         </li>
         <li>
@@ -64,8 +64,8 @@
     <section id="p-rut" class="pantalla" aria-labelledby="t-rut">
       <h2 id="t-rut" tabindex="-1">Hola, <span class="nombre-actual"></span></h2>
       <form id="form-rut" novalidate>
-        <label for="rut">Escribe tu RUT, sin puntos y con guión</label>
-        <input id="rut" name="rut" type="text" placeholder="12345678-9" autocomplete="off"
+        <label for="rut">Escribe tu RUT, sin puntos ni guión</label>
+        <input id="rut" name="rut" type="text" placeholder="123456789" autocomplete="off"
                autocapitalize="characters" spellcheck="false" maxlength="14" required aria-describedby="rut-aviso">
         <p id="rut-aviso" class="ayuda aviso-rut">🔒 Tu RUT solo sirve para confirmar que eres tú. Por favor, no escribas el RUT de otra persona.</p>
         <p id="rut-error" class="error" role="alert"></p>
