@@ -11,12 +11,13 @@
   <script type="module" src="app.js"></script>
 </head>
 <body>
+  <!-- Esquinas de la pantalla, fuera de la tarjeta. -->
+  <!-- Easter egg (nombre interno: Modo Santi). El emoji se reemplazará por una foto del Santi. -->
+  <button id="btn-santi" class="btn-redondo esquina esquina-izq btn-santi" type="button" aria-pressed="false" aria-label="Sorpresa" hidden><span class="santi-icono" aria-hidden="true">👶</span></button>
+  <button id="btn-inicio" class="btn-redondo esquina esquina-der" type="button" aria-label="Volver al inicio" title="Volver al inicio" hidden>✕</button>
+
   <main class="tarjeta">
-    <div class="barra-superior">
-      <!-- Easter egg (nombre interno: Modo Santi). El emoji se reemplazará por una foto del Santi. -->
-      <button id="btn-santi" class="btn-redondo btn-santi" type="button" aria-pressed="false" aria-label="Sorpresa" hidden><span class="santi-icono" aria-hidden="true">👶</span></button>
-      <button id="btn-inicio" class="btn-redondo btn-cerrar" type="button" aria-label="Volver al inicio" title="Volver al inicio" hidden>✕</button>
-    </div>
+    <button id="btn-atras" class="btn-redondo btn-atras" type="button" aria-label="Volver a la vista anterior" title="Volver" hidden>←</button>
     <p id="aviso-demo" class="aviso-demo" hidden>Modo demo: datos ficticios, no es el sorteo real.</p>
 
     <section id="p-bienvenida" class="pantalla activa" aria-labelledby="titulo">

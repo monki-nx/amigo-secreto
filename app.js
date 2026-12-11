@@ -25,8 +25,34 @@ const participante = (nombre) => datos.participantes.find((p) => p.nombre === no
 /** Nombre que se ve en pantalla: el apodo oficial o, en Modo Santi, como lo llama el Santi. */
 const visible = (nombre) => (modoSanti ? participante(nombre)?.santi ?? nombre : nombre);
 
+// Vista anterior de cada pantalla, para el botón ←.
+const ANTERIOR = { tutorial: 'bienvenida', nombres: 'tutorial', rut: 'nombres', ruleta: 'rut' };
+// Volver a estas pantallas cierra la sesión (quién eres, tu resultado y el permiso para publicar sugerencias).
+// El RUT se escribe una sola vez por sesión; volver hasta la pantalla del RUT (o antes) la cierra.
+const SIN_SESION = new Set(['bienvenida', 'tutorial', 'nombres', 'rut']);
+const CLAVE_SESION = 'amigo-secreto-sesion';
+let girado = false; // si ya se giró la ruleta oficial en esta sesión
+
+/** Guarda la sesión en la pestaña (sessionStorage) para sobrevivir recargas. No guarda el RUT. */
+function guardarSesion() {
+  try {
+    sessionStorage.setItem(CLAVE_SESION, JSON.stringify({ actual, receptor, token: tokenPref, girado }));
+  } catch { /* navegación privada sin almacenamiento: la sesión vive solo en memoria */ }
+}
+
+function leerSesion() {
+  try {
+    const s = JSON.parse(sessionStorage.getItem(CLAVE_SESION) ?? 'null');
+    if (s && participante(s.actual) && participante(s.receptor)) return s;
+  } catch { /* nada guardado o ilegible */ }
+  return null;
+}
+let pantallaActual = 'bienvenida';
+
 function ir(pantalla) {
+  pantallaActual = pantalla;
   $('#btn-inicio').hidden = pantalla === 'bienvenida';
+  $('#btn-atras').hidden = !ANTERIOR[pantalla];
   for (const p of document.querySelectorAll('.pantalla')) p.classList.toggle('activa', p.id === `p-${pantalla}`);
   scrollTo({ top: 0 });
   document.querySelector(`#p-${pantalla} [tabindex="-1"]`)?.focus({ preventScroll: true });
@@ -130,6 +156,8 @@ async function comprobarRut(evento) {
     }
     receptor = JSON.parse(texto).para;
     tokenPref = token;
+    girado = false;
+    guardarSesion();
     prepararRuleta();
     ir('ruleta');
   } finally {
@@ -161,13 +189,24 @@ async function girarRuleta() {
   boton.disabled = true;
   $('#btn-santi').disabled = true;
   $('#btn-inicio').disabled = true;
+  $('#btn-atras').disabled = true;
   boton.textContent = '…';
   await girar($('#ruleta'), etiquetasRuleta.indexOf(objetivoRuleta), etiquetasRuleta.length);
   girando = false;
+  if (!modoSanti) {
+    girado = true;
+    guardarSesion();
+  }
   $('#btn-santi').disabled = false;
   $('#btn-inicio').disabled = false;
-  boton.textContent = modoSanti ? '👶' : '🎁';
+  $('#btn-atras').disabled = false;
+  mostrarResultado({ celebrar: true });
+}
 
+/** Muestra el resultado bajo la ruleta. Al restaurar una sesión se muestra sin confeti. */
+function mostrarResultado({ celebrar }) {
+  $('#btn-girar').disabled = true;
+  $('#btn-girar').textContent = modoSanti ? '👶' : '🎁';
   $('#receptor').textContent = modoSanti ? `${bebe()} 👶` : receptor;
   $('#res-santi').hidden = !modoSanti;
   $('#res-oficial').hidden = modoSanti;
@@ -175,6 +214,7 @@ async function girarRuleta() {
   $('#t-ruleta').hidden = true;
   $('#resultado').hidden = false;
   if (!modoSanti) cargarPreferencias();
+  if (!celebrar) return;
   navigator.vibrate?.(200);
   lanzarConfeti($('#confeti'));
   $('#resultado').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -237,17 +277,36 @@ function verOficial() {
   $('#t-ruleta').focus({ preventScroll: true });
 }
 
-function terminar() {
-  actual = null;
+/**
+ * Cierra la sesión: olvida tu resultado y el permiso para publicar sugerencias. Con `conservarNombre` recuerda quién
+ * eres (al volver a la pantalla del RUT, para escribirlo de nuevo).
+ */
+function cerrarSesion({ conservarNombre = false } = {}) {
+  if (!conservarNombre) actual = null;
   receptor = null;
   tokenPref = null;
+  girado = false;
+  try { sessionStorage.removeItem(CLAVE_SESION); } catch { /* sin almacenamiento */ }
   $('#rut').value = '';
+  $('#rut-error').textContent = '';
   $('#receptor').textContent = '';
   $('#pref-mia').value = '';
-  $('#rut-error').textContent = '';
+  $('#pref-estado').textContent = '';
   $('#prefs').hidden = true;
   $('#resultado').hidden = true;
   pintarNombreActual();
+}
+
+function volver() {
+  if (girando || !ANTERIOR[pantallaActual]) return;
+  const destino = ANTERIOR[pantallaActual];
+  if (SIN_SESION.has(destino)) cerrarSesion({ conservarNombre: destino === 'rut' });
+  ir(destino);
+}
+
+function terminar() {
+  if (girando) return;
+  cerrarSesion();
   ir('bienvenida');
 }
 
@@ -262,6 +321,23 @@ async function urlPreferencias() {
   }
 }
 
+/** Si la pestaña ya tenía una sesión (por ejemplo, tras una recarga), vuelve a la ruleta sin pedir el RUT. */
+function restaurarSesion() {
+  const s = leerSesion();
+  if (!s) return;
+  actual = s.actual;
+  receptor = s.receptor;
+  tokenPref = s.token;
+  girado = Boolean(s.girado);
+  pintarNombreActual();
+  prepararRuleta();
+  ir('ruleta');
+  if (girado) {
+    girar($('#ruleta'), etiquetasRuleta.indexOf(objetivoRuleta), etiquetasRuleta.length, { instantaneo: true });
+    mostrarResultado({ celebrar: false });
+  }
+}
+
 async function iniciar() {
   for (const boton of document.querySelectorAll('[data-ir]')) {
     boton.addEventListener('click', () => ir(boton.dataset.ir));
@@ -269,7 +345,8 @@ async function iniciar() {
   $('#form-rut').addEventListener('submit', comprobarRut);
   $('#btn-girar').addEventListener('click', girarRuleta);
   $('#btn-terminar').addEventListener('click', terminar);
-  $('#btn-inicio').addEventListener('click', () => { if (!girando) terminar(); });
+  $('#btn-inicio').addEventListener('click', terminar);
+  $('#btn-atras').addEventListener('click', volver);
   $('#btn-oficial').addEventListener('click', verOficial);
   $('#btn-santi').addEventListener('click', alternarModoSanti);
   $('#form-pref').addEventListener('submit', publicarPreferencias);
@@ -288,6 +365,7 @@ async function iniciar() {
     mostrarEvento($('#evento'), datos.evento ?? {});
     empezar.disabled = false;
     empezar.textContent = 'Empezar';
+    restaurarSesion();
   } catch (error) {
     const aviso = $('#error-carga');
     aviso.textContent = `No se pudo cargar el sorteo. ${error.message}`;

@@ -63,12 +63,18 @@ export function dibujarRuleta(svg, nombres, { destacar = null } = {}) {
 }
 
 /** Gira hasta que el segmento `indice` quede bajo el puntero. Resuelve al detenerse. */
-export function girar(svg, indice, total) {
+export function girar(svg, indice, total, { instantaneo = false } = {}) {
   const paso = 360 / total;
   const centro = indice * paso + paso / 2;
   const desvio = (Math.random() - 0.5) * paso * 0.6;
   const vueltas = 6 + Math.floor(Math.random() * 3);
   const destino = vueltas * 360 + (360 - centro) + desvio;
+
+  if (instantaneo) {
+    svg.style.transition = 'none';
+    svg.style.transform = `rotate(${destino}deg)`;
+    return Promise.resolve();
+  }
 
   return new Promise((resolver) => {
     let listo = false;
