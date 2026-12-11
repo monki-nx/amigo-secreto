@@ -317,10 +317,7 @@ body.santi .tarjeta { border-top-color: var(--oro); }
 .bloque-resumen { display: grid; gap: 10px; background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 14px; }
 .bloque-resumen h3 { margin: 0; font-size: 1.05rem; }
 .bloque-resumen .caja-pref { background: #fffaf0; }
-.editar-pistas { display: grid; gap: 12px; }
-.editar-pistas summary { cursor: pointer; font-weight: 700; padding: 10px 4px; }
-.editar-pistas[open] { gap: 12px; }
-.editar-pistas .caja-pref { margin-bottom: 12px; }
+.editar-pistas .caja-pref { background: #fffaf0; }
 
 @media (prefers-reduced-motion: reduce) {
   .pantalla.activa, .resultado { animation: none; }

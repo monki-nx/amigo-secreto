@@ -4,7 +4,27 @@
 
 export const MAX_PREFERENCIA = 500;
 
+/**
+ * Pistas de prueba para el demo publicado: se guardan solo en este navegador (localStorage), sin tocar la planilla
+ * real ni verificar tokens.
+ */
+function crearPreferenciasDemo() {
+  const clave = (k) => `amigo-secreto-demo-pistas:${k}`;
+  const leer = async (k) => { try { return localStorage.getItem(clave(k)) ?? ''; } catch { return ''; } };
+  const guardar = async (k, texto) => {
+    try { localStorage.setItem(clave(k), texto.slice(0, MAX_PREFERENCIA)); } catch { throw new Error('el navegador no permite guardar.'); }
+  };
+  return {
+    activo: true,
+    leer: (nombre) => leer(nombre),
+    leerMascota: (mascota) => leer(`mascota:${mascota}`),
+    guardar: (nombre, _token, texto) => guardar(nombre, texto),
+    guardarMascota: (mascota, _autor, _token, texto) => guardar(`mascota:${mascota}`, texto),
+  };
+}
+
 export function crearPreferencias(url) {
+  if (url === 'demo') return crearPreferenciasDemo();
   const activo = Boolean(url);
 
   async function pedir(respuesta) {

@@ -11,7 +11,8 @@ const $ = (selector) => document.querySelector(selector);
 const DEMO = new URLSearchParams(location.search).has('demo');
 const BAJADA = '¡Bienvenido al sorteo de este año! En un minuto vas a saber a quién te toca regalarle.';
 const CLAVE_SESION = 'amigo-secreto-sesion';
-const CLAVE_HECHO = 'amigo-secreto-hecho:'; // + nombre: ya completó el sorteo en este dispositivo
+// + nombre: ya completó el sorteo en este dispositivo (el demo usa su propia marca).
+const CLAVE_HECHO = DEMO ? 'amigo-secreto-demo-hecho:' : 'amigo-secreto-hecho:';
 
 let datos = null;
 let preferencias = crearPreferencias('');
@@ -555,11 +556,9 @@ function pintarResumen() {
   }
 
   if (conPistas()) {
-    const editar = document.createElement('details');
-    editar.className = 'editar-pistas';
-    const resumen = document.createElement('summary');
-    resumen.textContent = misMascotas.length ? '✏️ Editar tus pistas y las de tus perritos' : '✏️ Editar tus pistas';
-    editar.append(resumen, crearEditor({
+    const editar = seccion(misMascotas.length ? '✏️ Tus pistas y las de tus perritos' : '✏️ Tus pistas');
+    editar.classList.add('editar-pistas');
+    editar.append(crearEditor({
       titulo: 'Tus pistas',
       ayuda: 'Lo que te gustaría recibir. La página se lo muestra a quien te regala.',
       placeholder: 'Ej.: libros, talla M, nada de chocolates',
@@ -587,9 +586,10 @@ async function urlPreferencias() {
   try {
     const config = await (await fetch('config.json', { cache: 'no-store' })).json();
     const url = config.preferenciasUrl ?? '';
-    return DEMO && !url.startsWith('/') ? '' : url;
+    // En el demo publicado, pistas de prueba en el navegador; en local, el servidor de prueba (/api/...).
+    return DEMO && !url.startsWith('/') ? 'demo' : url;
   } catch {
-    return '';
+    return DEMO ? 'demo' : '';
   }
 }
 

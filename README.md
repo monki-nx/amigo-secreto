@@ -83,4 +83,4 @@ node dev/servidor-prueba.js   # http://127.0.0.1:8765/?demo  (incluye un servici
 ```
 
 `?demo` carga `datos.ejemplo.json`, con datos ficticios. RUT de prueba (se escriben sin puntos ni guión; con ellos también funciona): Ana `111111111`,
-Bruno `123456785`, Carla `222222222`, Diego `76543216`. En GitHub Pages, `?demo` funciona sin preferencias.
+Bruno `123456785`, Carla `222222222`, Diego `76543216`. En GitHub Pages, `?demo` guarda las pistas de prueba solo en el navegador (localStorage), sin tocar la planilla real.
