@@ -583,7 +583,72 @@ function pintarResumen() {
       editar.append(desplegable(`🐶 Pistas de ${visibleMascota(m.nombre)}`, editorMascota(m.nombre)));
     }
     cont.append(editar);
+    cont.append(tarjetaCorreo());
   }
+}
+
+/** Tarjeta final: envía una copia del resumen (amigo secreto, perritos y pistas) al correo que se indique. */
+function tarjetaCorreo() {
+  const caja = seccion('📧 Recibe una copia por correo');
+  caja.classList.add('tarjeta-correo');
+  const ayuda = document.createElement('p');
+  ayuda.className = 'ayuda';
+  ayuda.textContent = preferencias.demo
+    ? 'Modo demo: no se envía ningún correo.'
+    : 'Te enviamos este resumen: a quién le regalas, a quién le regalan tus perritos y sus pistas.';
+  const form = document.createElement('form');
+  form.className = 'form-correo';
+  form.noValidate = true;
+  const etiqueta = document.createElement('label');
+  etiqueta.className = 'oculto';
+  etiqueta.htmlFor = 'correo';
+  etiqueta.textContent = 'Tu correo';
+  const entrada = document.createElement('input');
+  entrada.id = 'correo';
+  entrada.type = 'email';
+  entrada.autocomplete = 'email';
+  entrada.inputMode = 'email';
+  entrada.placeholder = 'tucorreo@gmail.com';
+  entrada.maxLength = 120;
+  const estado = document.createElement('p');
+  estado.className = 'estado';
+  estado.setAttribute('role', 'status');
+  const boton = document.createElement('button');
+  boton.type = 'submit';
+  boton.className = 'btn btn-sec';
+  boton.textContent = 'Enviar copia';
+  form.append(etiqueta, entrada, estado, boton);
+  form.addEventListener('submit', async (evento) => {
+    evento.preventDefault();
+    const correo = entrada.value.trim();
+    estado.classList.remove('error');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo)) {
+      estado.textContent = 'Revisa el correo: debe ser algo como nombre@gmail.com.';
+      estado.classList.add('error');
+      return;
+    }
+    boton.disabled = true;
+    estado.textContent = 'Enviando…';
+    try {
+      await preferencias.enviarCorreo({
+        nombre: actual,
+        token: tokenPref,
+        correo,
+        receptor,
+        mascotas: misMascotas.map((m) => ({ nombre: m.nombre, para: m.para })),
+      });
+      estado.textContent = preferencias.demo
+        ? `Modo demo: aquí se habría enviado a ${correo}.`
+        : `¡Listo! Revisa ${correo} (y la carpeta de spam, por si acaso).`;
+    } catch (error) {
+      estado.textContent = `No se pudo enviar: ${error.message}`;
+      estado.classList.add('error');
+    } finally {
+      boton.disabled = false;
+    }
+  });
+  caja.append(ayuda, form);
+  return caja;
 }
 
 function repetir() {

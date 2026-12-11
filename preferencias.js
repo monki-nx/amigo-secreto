@@ -20,6 +20,9 @@ function crearPreferenciasDemo() {
     leerMascota: (mascota) => leer(`mascota:${mascota}`),
     guardar: (nombre, _token, texto) => guardar(nombre, texto),
     guardarMascota: (mascota, _autor, _token, texto) => guardar(`mascota:${mascota}`, texto),
+    demo: true,
+    // En el demo no se envía ningún correo.
+    enviarCorreo: async () => { await new Promise((r) => setTimeout(r, 400)); },
   };
 }
 
@@ -54,6 +57,15 @@ export function crearPreferencias(url) {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ mascota, autor, token, texto: texto.slice(0, MAX_PREFERENCIA) }),
+      });
+      await pedir(respuesta);
+    },
+    /** Pide al servicio que envíe el resumen final al correo indicado. */
+    async enviarCorreo({ nombre, token, correo, receptor, mascotas }) {
+      const respuesta = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ accion: 'correo', nombre, token, correo, receptor, mascotas }),
       });
       await pedir(respuesta);
     },

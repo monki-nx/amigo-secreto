@@ -44,7 +44,20 @@ createServer(async (req, res) => {
     }
     let cuerpo = '';
     for await (const trozo of req) cuerpo += trozo;
-    const { nombre = '', mascota: nombreMascota = '', autor = '', token = '', texto = '' } = JSON.parse(cuerpo || '{}');
+    const json = JSON.parse(cuerpo || '{}');
+    if (json.accion === 'correo') {
+      // Imita el envío: valida el token y el correo, y no manda nada.
+      const p = await participante(String(json.nombre ?? '').normalize('NFC'));
+      if (!p || createHash('sha256').update(String(json.token)).digest('hex') !== p.prefHash) {
+        return responderJson(res, { ok: false, error: 'No autorizado.' });
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(json.correo ?? ''))) {
+        return responderJson(res, { ok: false, error: 'Ese correo no parece válido.' });
+      }
+      console.log(`[correo simulado] a ${json.correo}: ${json.nombre} -> ${json.receptor}`);
+      return responderJson(res, { ok: true });
+    }
+    const { nombre = '', mascota: nombreMascota = '', autor = '', token = '', texto = '' } = json;
     let clave;
     let quien;
     if (nombreMascota) {
